@@ -34,7 +34,7 @@ static func populate(panel: BoxContainer, page: String, editor: RefCounted, pres
 			W.label(panel,"居民 %d    雇员 %d" % [b.residents,b.employees])
 			W.label(panel,"税款 %.2f    维护 %.2f" % [b.tax,b.maintenance])
 			W.label(panel,"产销 %.1f    收入 %.2f" % [b.output,b.revenue])
-			W.label(panel,"库存    谷 %.1f   粉 %.1f   饼 %.1f" % [b.inventory.grain,b.inventory.flour,b.inventory.bread],16,W.PALE)
+			W.label(panel,"库存    谷物 %.1f   面粉 %.1f   面包 %.1f" % [b.inventory.grain,b.inventory.flour,b.inventory.bread],16,W.PALE)
 		var offer := LandMarket.quote(map,state,lot)
 		if not offer.is_empty():
 			var deal: String = "收购土地" if offer.to == "commons" else "售予" + Layers.OWNERS[offer.to]
@@ -106,13 +106,18 @@ static func populate(panel: BoxContainer, page: String, editor: RefCounted, pres
 			W.label(panel,"进口谷物 %.0f    运费 %.2f" % [trade.imports,trade.freight],17)
 			W.label(panel,"售出面包 %.0f    缺口 %.1f%%" % [trade.sold,state.unmet * 100.0],17)
 		"layers":
+			var pairs := GridContainer.new()
+			pairs.columns = 2
+			panel.add_child(pairs)
 			for key: String in Layers.LABELS:
-				W.button(panel,"layer_"+key,Layers.LABELS[key],press,key==layer)
+				var item := W.button(pairs,"layer_"+key,Layers.LABELS[key],press,key==layer)
+				item.custom_minimum_size.x = 128
 			if layer in ["group","owner"]:
 				var row := HBoxContainer.new()
 				panel.add_child(row)
 				for key: String in Layers.OWNERS:
-					W.label(row," "+Layers.OWNERS[key]+" ",16,Color(Layers.COLORS[key]))
+					var text: String = "空置" if layer == "group" and key == "commons" else Layers.OWNERS[key]
+					W.label(row," "+text+" ",16,Color(Layers.COLORS[key]))
 			elif not layer.is_empty():
 				W.label(panel,"深青  低值       暖黄  高值",16,W.PALE)
 			W.button(panel,"layer_","原貌",press,layer.is_empty())

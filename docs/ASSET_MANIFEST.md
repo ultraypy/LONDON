@@ -142,4 +142,38 @@ Entire image shows only the calm, broad surface of the River Thames, a hundred m
 | `close` | 关闭 |
 | `crest` | 双塔城门 |
 
+## 行人资源 v1
+
+内置 ImageGen 生成一张中世纪晚期伦敦成年市民的透明拼图，人物均为虚构。服饰与职业对应关系尚待历史核对，发布许可 **OPEN**。每个角色用于道路行走的远景表现。人物分类为 `characters`，路径 `res://assets/characters/<Asset ID>.png`，无物理碰撞体，脚下锚点 (0.5, 0.95)。每人一张原始姿态，按高度等比缩放。
+
+源文件 `tools/split_assets_sources/characters.png`，1254×1254，SHA-256 为 `58E620ECBF50503FC0CFE1E023296A07F3694B17BB602F55D871920F9BB0FBF9`。使用 `tools/split_assets.ps1` 按 3×3 网格切图，9/9 通过，最小可见边距 18 px。加入本组后该脚本共生成 25 张透明 PNG。
+
+| Asset ID | 名称 | 来源格（行,列） | 分辨率 px | 朝向 |
+|---|---|---|---:|---|
+| person0 | 扛粮袋的搬运工 | 1,1 | 234×366 | 右下 |
+| person1 | 提苹果篮的女商贩 | 1,2 | 220×358 | 左下 |
+| person2 | 抱布卷的商人 | 1,3 | 246×376 | 右 |
+| person3 | 提面包篮的烘焙师 | 2,1 | 231×373 | 左 |
+| person4 | 戴兜帽的工人 | 2,2 | 205×381 | 右上 |
+| person5 | 抱亚麻布的妇人 | 2,3 | 200×376 | 右下 |
+| person6 | 提木桶的码头工 | 3,1 | 243×373 | 左下 |
+| person7 | 挎篮的妇人 | 3,2 | 213×383 | 左上 |
+| person8 | 抱书的文书 | 3,3 | 208×383 | 右下 |
+
+<details><summary>characters.png</summary>
+
+```text
+Use case: stylized-concept. A 3 by 3 sheet of exactly NINE isolated full-body sprites of adult townsfolk walking in late medieval London for an original hand-painted historical city-builder. Square format 1536×1536, transparent PNG with true alpha. 3 evenly spaced rows and 3 evenly spaced columns, one complete person centered in each equal cell. Each character occupies only 75 percent of the HEIGHT of its cell. Keep wide transparent gaps between every person, nothing crosses cell boundaries. No scene, no ground, no text, no lines or labels, no frames or shadows. Consistent scale for all nine.
+Every figure is viewed from the SAME high isometric camera 35 DEGREES ABOVE THE GROUND LOOKING DOWN, the tops of their heads, hats and shoulders are clearly visible. Three-quarter profiles walking in natural candid strides in different directions. Each adult is a single sprite, legs fully visible and anatomically correct, no one interacting with another. Restrained, earthy, finely hand-painted historical gouache illustration. The costumes are practical wool and linen in muted moss, woad blue, faded brick red and unbleached canvas with leather footwear. Soft natural light from the upper left. Strong and distinct silhouette per person for excellent legibility when shrunk to 28 pixels. No toy proportions, black outlines or caricature, no weapons, no modern clothing.
+Top row left to right: (1) adult porter in light brown tunic and russet wool hood carrying a grain sack over one shoulder walking to lower right, (2) adult market woman in sage kirtle and cream coif and apron carrying a round willow basket with apples walking to lower left, (3) adult bearded merchant in long dark blue gown with a charcoal wool cap carrying a folded cloth walking toward the right.
+Middle row: (4) adult baker in cream apron and short clay-red tunic carrying a basket of bread loaves to the left, (5) adult labourer in ochre belted tunic and grey hood walking away toward upper right, (6) adult woman in a muted burgundy gown and soft white veil carrying folded linens walking toward lower right.
+Bottom row: (7) adult dockworker with tied leggings and a teal tunic carrying a small wooden pail to the lower left, (8) adult townswoman in dusty blue gown and white headscarf walking away toward the upper left carrying a basket, (9) adult clerk in an ankle-length dark umber robe and soft red cap holding a small closed book walking toward lower right. Exactly 9 separate sprites, no other objects.
+```
+
+</details>
+
 Android 调试包暂以 hall.png 兼作启动图标，发行图标 OPEN。
+
+## 声音
+
+[音频登记](AUDIO.md)包含两项原创声音的来源、授权状态、规格、用途与版本。人物贴图导入时边长上限 128 px，保留原始 PNG 与 mipmap。

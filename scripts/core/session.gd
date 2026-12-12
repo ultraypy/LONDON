@@ -191,7 +191,10 @@ func next_day() -> void:
 	Foundation.step(map,state,shortage)
 	Watch.step(map,state)
 	Council.step(map,state)
+	var previous_trade: float = state.external_trade
 	History.step(state)
+	if previous_trade != state.external_trade:
+		Watch.prepare(map,state)
 	if History.pending(state):
 		clock.speed = 0
 	redo_log.clear()

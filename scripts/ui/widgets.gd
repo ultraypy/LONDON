@@ -59,7 +59,8 @@ static func button(parent: Node, action: String, title: String, callback: Callab
 	button.focus_mode = Control.FOCUS_NONE
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	var color := INK if active else TEXT
-	button.add_theme_stylebox_override("normal",style(GOLD if active else Color.TRANSPARENT))
+	var fill := Color("ffffff11") if symbol.is_empty() and not title.is_empty() else Color.TRANSPARENT
+	button.add_theme_stylebox_override("normal",style(GOLD if active else fill))
 	button.add_theme_stylebox_override("hover",style(Color("f4cf8a") if active else Color("3d5657")))
 	button.add_theme_stylebox_override("pressed",style(Color("c1a46f") if active else Color("4e706b")))
 	var row: BoxContainer = VBoxContainer.new() if vertical else HBoxContainer.new()

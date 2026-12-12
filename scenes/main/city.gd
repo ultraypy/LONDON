@@ -6,6 +6,8 @@ const HUD := preload("res://scripts/ui/hud.gd")
 const Selection := preload("res://scripts/presentation/selection.gd")
 const Layers := preload("res://scripts/presentation/land_layers.gd")
 const History := preload("res://scripts/simulation/history.gd")
+const Soundscape := preload("res://scripts/presentation/soundscape.gd")
+const Life := preload("res://scripts/presentation/street_life.gd")
 const Camera := preload("res://scripts/presentation/map_camera.gd")
 const StreetsView := preload("res://scripts/presentation/streets_view.gd")
 const Town := preload("res://scripts/presentation/town_view.gd")
@@ -17,6 +19,8 @@ var editor := Editor.new(game)
 var hud := HUD.new()
 var selection := Selection.new()
 var layers := Layers.new()
+var sound := Soundscape.new()
+var life := Life.new()
 var streets := StreetsView.new()
 var town := Town.new()
 
@@ -27,7 +31,10 @@ func _ready() -> void:
 	layers.map = map
 	layers.state = game.state
 	add_child(layers)
+	life.game = game
+	add_child(life)
 	add_child(town)
+	add_child(sound)
 	selection.editor = editor
 	add_child(selection)
 	hud.editor = editor
@@ -54,6 +61,8 @@ func _refresh() -> void:
 		return
 	streets.view = view.grow(230)
 	town.view = view.grow(290)
+	life.view = streets.view
+	life.queue_redraw()
 	streets.queue_redraw()
 	town.queue_redraw()
 
@@ -66,6 +75,7 @@ func _process(delta: float) -> void:
 		return
 	var old_hour := game.clock.hour
 	if game.advance(delta) > 0:
+		life.rebuild()
 		layers.queue_redraw()
 		if History.pending(game.state) or (game.state.history.campaign and game.state.day == 12):
 			hud.page = "history"
@@ -108,6 +118,10 @@ func _act(action: String) -> void:
 		layers.layer = action.trim_prefix("layer_")
 		layers.queue_redraw()
 	match action:
+		"sound":
+			sound.set_enabled(not sound.enabled)
+			hud.audio_enabled = sound.enabled
+			sound.cue()
 		"toggle":
 			game.clock.speed = 0 if game.clock.speed else game.rate
 			editor.reset()
@@ -117,6 +131,7 @@ func _act(action: String) -> void:
 				game.clock.speed = game.rate
 		"day":
 			game.next_day()
+			life.rebuild()
 			layers.queue_redraw()
 		"home":
 			camera.home()
@@ -134,11 +149,14 @@ func _act(action: String) -> void:
 
 func _update_map(revision: int) -> void:
 	if game.revision != revision:
+		sound.cue()
+		life.rebuild()
 		layers.state = game.state
 		streets.queue_redraw()
 		layers.queue_redraw()
 		town.rebuild(map)
 	var faded := not layers.layer.is_empty() or editor.tool in ["build","split","join","move","straight","curve"]
+	life.visible = not faded
 	if faded != town.faded:
 		town.faded = faded
 		town.queue_redraw()

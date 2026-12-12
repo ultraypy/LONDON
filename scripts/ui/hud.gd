@@ -3,7 +3,6 @@ extends CanvasLayer
 const W := preload("res://scripts/ui/widgets.gd")
 const Editor := preload("res://scripts/ui/editor.gd")
 const Panels := preload("res://scripts/ui/city_panels.gd")
-const History := preload("res://scripts/simulation/history.gd")
 signal action(id: String)
 var base := Control.new()
 var editor: Editor
@@ -11,6 +10,8 @@ var page := ""
 var content: Control
 var time_label: Label
 var active_layer := ""
+var audio_enabled := false
+var ready_for_drawing := false
 
 func _ready() -> void:
 	var font := SystemFont.new()
@@ -22,6 +23,7 @@ func _ready() -> void:
 	base.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	base.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	base.resized.connect(refresh)
+	ready_for_drawing = true
 	refresh()
 
 func _press(id: String) -> void:
@@ -37,6 +39,9 @@ func _press(id: String) -> void:
 		page = ""
 		action.emit("inspect")
 		return
+	if id == "sound":
+		action.emit(id)
+		return
 	if id in ["speed","toggle","day","home","plus","minus","save"] or id.begins_with("meet_") or id.begins_with("vote_") or id.begins_with("watch_") or id.begins_with("choice_"):
 		action.emit(id)
 		return
@@ -44,7 +49,7 @@ func _press(id: String) -> void:
 	action.emit(id)
 
 func refresh() -> void:
-	if not editor or not base.is_inside_tree():
+	if not ready_for_drawing:
 		return
 	if content:
 		base.remove_child(content)
@@ -110,14 +115,20 @@ func refresh() -> void:
 			caption += "   ·   %s  %d" % [map.catalogue[editor.kind].name,map.catalogue[editor.kind].cost]
 	if not caption.is_empty():
 		var toast := W.panel(content,false,10)
-		W.label(toast,"  " + caption + "  ",17,W.TEXT)
-		W.dock(toast,Control.PRESET_CENTER_BOTTOM,Vector2(0,-98))
+		var line := W.label(toast,"  " + caption + "  ",17,W.TEXT)
+		if Panels.PAGES.has(page) or editor.selected >= 0:
+			line.custom_minimum_size.x = 350
+			line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			W.dock(toast,Control.PRESET_BOTTOM_RIGHT,Vector2(-18,-114))
+		else:
+			W.dock(toast,Control.PRESET_CENTER_BOTTOM,Vector2(0,-98))
 	if page == "menu":
 		var menu := W.panel(content,true,10)
 		W.button(menu,"empty","空白地图",_press)
 		W.button(menu,"sample","重建河岸样例",_press)
 		W.button(menu,"campaign","1381 · 六月风潮",_press)
 		W.label(menu,"可使用撤销恢复",15,W.PALE)
+		W.button(menu,"sound","音乐与音效    " + ("开" if audio_enabled else "关"),_press,audio_enabled)
 		W.dock(menu,Control.PRESET_TOP_RIGHT,Vector2(-18,84))
 	if editor.tool == "build":
 		var kinds := W.panel(content)

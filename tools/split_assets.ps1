@@ -91,3 +91,8 @@ Export-SpriteSheet 'vegetation' @(0,724,1448,2172) @(0,724) @(
 Export-SpriteSheet 'riverside' @(0,627,1254) @(0,627,1254) @(
     'decorations/barge', 'decorations/skiff', 'vegetation/hedge', 'vegetation/bush'
 )
+Export-SpriteSheet 'characters' @(0,418,836,1254) @(0,418,836,1254) @(
+    'characters/person0', 'characters/person1', 'characters/person2',
+    'characters/person3', 'characters/person4', 'characters/person5',
+    'characters/person6', 'characters/person7', 'characters/person8'
+)
