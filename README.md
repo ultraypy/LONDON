@@ -2,6 +2,8 @@
 
 以 Godot 4.8 stable 和静态类型 GDScript 实现的横屏城市模拟开发版。默认打开可编辑的河岸沙盒，时间暂停。右上角菜单可切换英语、声音、自定义沙盒、空白地图或 1381 年情境。
 
+![LONDON 实机画面 · 泰晤士河北岸沙盒](docs/images/city.png)
+
 ## 运行
 
 - 仓库提供源码，安装包需自行导出。本地导出目录为 `build/dist/`。在 Windows 双击 `LONDON.exe`。Android 调试包为 `LONDON-debug.apk`，支持 arm64-v8a 与 x86_64。
