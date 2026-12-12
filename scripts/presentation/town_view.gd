@@ -5,6 +5,7 @@ const Geo := preload("res://scripts/world/geometry.gd")
 const Camera := preload("res://scripts/presentation/map_camera.gd")
 const Streets := preload("res://scripts/world/streets.gd")
 const River := preload("res://scripts/world/river.gd")
+const Terrain := preload("res://scripts/presentation/terrain.gd")
 
 var textures: Dictionary[String, Texture2D] = {}
 var silhouettes: Dictionary[String, BitMap] = {}
@@ -12,6 +13,7 @@ var items: Array[Dictionary] = []
 var picked_rects: Array[Dictionary] = []
 var view: Rect2
 var faded := false
+var shadow := Terrain.radial_brush(0.46)
 
 func rebuild(map: Map) -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -83,20 +85,26 @@ func hit(pos: Vector2) -> int:
 
 func _draw() -> void:
 	picked_rects.clear()
+	var visible_items: Array[Dictionary] = []
 	for item in items:
 		if not view.has_point(item.p):
 			continue
-		var anchor := Camera.project(item.p)
-		var box: Rect2 = item.box
-		var width := box.size.x
+		visible_items.append(item)
+		var width: float = item.box.size.x
 		var opacity := 0.38 if faded and item.lot >= 0 else 1.0
 		if item.lot >= 0:
 			picked_rects.append(item)
-		draw_set_transform(anchor + Vector2(width * 0.14, width * 0.04), -0.12, Vector2(1,0.39))
-		for i in 6:
-			draw_circle(Vector2.ZERO, width * (0.29 + i * 0.055), Color(0.14,0.145,0.075,0.067 * opacity), true, -1, true)
-		draw_set_transform(Vector2.ZERO)
+		var center := Camera.project(item.p) + Vector2(width * 0.14, width * 0.04)
+		var radius := Vector2(0.60, 0.234) * width
+		draw_texture_rect(shadow, Rect2(center - radius, radius * 2.0), false,
+			Color(0.14, 0.145, 0.075, 0.34 * opacity))
+	# Ground shadows share one texture pass. Above-ground subjects keep their Y order.
+	for item in visible_items:
+		var box: Rect2 = item.box
+		var opacity := 0.38 if faded and item.lot >= 0 else 1.0
 		if item.boat:
+			var anchor := Camera.project(item.p)
+			var width := box.size.x
 			for i in 3:
 				draw_arc(anchor + Vector2(width * 0.35, 2*i), width * 0.18, 0.34, 1.8, 18, Color("e4eddda3"), 1.3, true)
 		draw_texture_rect(textures[item.kind], box, false, Color(1,1,1,opacity))

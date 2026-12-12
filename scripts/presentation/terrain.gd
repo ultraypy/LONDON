@@ -5,6 +5,19 @@ const River := preload("res://scripts/world/river.gd")
 const EXTENT := 4096
 const SAMPLE := 4
 
+# A single quad gives ground shadows and road caps a feathered circular edge.
+static func radial_brush(solid_radius: float) -> GradientTexture2D:
+	var texture := GradientTexture2D.new()
+	texture.width = 96
+	texture.height = 96
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5, 0.5)
+	texture.fill_to = Vector2(1.0, 0.5)
+	texture.gradient = Gradient.new()
+	texture.gradient.offsets = PackedFloat32Array([0, solid_radius, 1.0])
+	texture.gradient.colors = PackedColorArray([Color.WHITE, Color.WHITE, Color(1, 1, 1, 0)])
+	return texture
+
 func _ready() -> void:
 	# Keep the surface below the reed strokes and all city objects.
 	var surface := MeshInstance2D.new()
@@ -61,6 +74,7 @@ func _draw() -> void:
 					light.append(tip + Vector2.LEFT * 0.5)
 					reflections.append(foot)
 					reflections.append(foot + (foot - tip) * 0.45)
-	draw_multiline(reflections, Color("3f503143"), 1.1, true)
-	draw_multiline(shade, Color("4b502f9d"), 1.35, true)
-	draw_multiline(light, Color("ddd077a8"), 0.80, true)
+	# These densely layered, translucent strokes already soften one another.
+	draw_multiline(reflections, Color("3f503143"), 1.1)
+	draw_multiline(shade, Color("4b502f9d"), 1.35)
+	draw_multiline(light, Color("ddd077a8"), 0.80)
