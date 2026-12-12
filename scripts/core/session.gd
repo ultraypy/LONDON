@@ -5,25 +5,41 @@ const Settlement := preload("res://scripts/world/settlement.gd")
 const Streets := preload("res://scripts/world/streets.gd")
 const Save := preload("res://scripts/core/save_manager.gd")
 const Validator := preload("res://scripts/world/map_validator.gd")
-const Geo := preload("res://scripts/world/geometry.gd")
+const Clock := preload("res://scripts/core/simulation_clock.gd")
+const Foundation := preload("res://scripts/simulation/foundation.gd")
 const LIMIT := 32
 
 var map := Settlement.create()
+var state := Foundation.start(map)
+var clock := Clock.new()
+var rate := 1
 var undo_log: Array[Dictionary] = []
 var redo_log: Array[Dictionary] = []
 var revision := 0
 
 func snapshot() -> Dictionary:
-	return {"map":map.snapshot()}
+	return {"map":map.snapshot(),"state":state.duplicate(true),"clock":clock.snapshot()}
 
 func restore(data: Dictionary) -> void:
 	map.restore(data.map)
+	state = data.state
+	clock.restore(data.clock)
 	revision += 1
 
 func load_game(path := Save.DEFAULT_PATH) -> String:
 	var data := Save.load_state(path)
 	if not data.get("map") is Dictionary or not Validator.valid(data.map):
 		return "未找到有效存档"
+	var incoming := Map.new()
+	incoming.restore(data.map)
+	if not data.has("state") and not data.has("clock"):
+		data.state = Foundation.start(incoming)
+		data.clock = Clock.new().snapshot()
+		data.map = incoming.snapshot()
+	if not data.get("clock") is Dictionary or not Clock.valid(data.clock):
+		return "存档时间异常"
+	if not data.get("state") is Dictionary or not Foundation.valid(incoming,data.state):
+		return "存档中的城市记录异常"
 	_record(snapshot())
 	restore(data)
 	return ""
@@ -47,13 +63,17 @@ func travel(redo: bool) -> String:
 func edit(op: String, args: Dictionary) -> String:
 	var before := snapshot()
 	var error := ""
+	var cost := 0.0
 	match op:
 		"straight", "curve":
 			var segments := Streets.segments(args.a, args.b, args.width, args.get("bend", Vector2.INF))
 			for segment: Dictionary in segments:
+				cost += segment.a.distance_to(segment.b) * segment.width / 850.0
 				for road: Dictionary in map.roads:
 					if _overlap(road, segment):
 						return "不能重复铺设同一路段"
+			if state.treasury < cost:
+				return "市库不足，铺路需要 %.1f" % cost
 			error = map.change_roads(map.roads + segments)
 		"move":
 			var roads := map.roads.duplicate(true)
@@ -72,6 +92,9 @@ func edit(op: String, args: Dictionary) -> String:
 			roads.remove_at(index)
 			error = map.change_roads(roads)
 		"build":
+			cost = map.catalogue[args.kind].cost
+			if state.treasury < cost:
+				return "市库不足，建造需要 %.1f" % cost
 			error = map.place(args.id, args.kind, args.point)
 		"demolish":
 			var building := map.occupant(args.id)
@@ -89,8 +112,24 @@ func edit(op: String, args: Dictionary) -> String:
 		_:
 			return "未知操作"
 	if error.is_empty():
+		if op in ["empty","sample"]:
+			state = Foundation.start(map)
+			clock = Clock.new()
+		else:
+			state.treasury -= cost
+			Foundation.reconcile(map,state,before.map)
 		_record(before)
 	return error
+
+func advance(seconds: float) -> int:
+	var days := clock.advance(seconds)
+	for i in days:
+		next_day()
+	return days
+
+func next_day() -> void:
+	Foundation.step(map,state)
+	redo_log.clear()
 
 static func _overlap(road: Dictionary, other: Dictionary) -> bool:
 	var axis: Vector2 = road.a.direction_to(road.b)

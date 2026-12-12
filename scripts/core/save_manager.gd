@@ -56,10 +56,11 @@ class Codec:
 			TYPE_DICTIONARY:
 				var fields := {}
 				for key: Variant in value:
-					if not key is String:
+					# Assigning a new field via dot notation creates a StringName.
+					if not (key is String or key is StringName):
 						valid = false
 						return null
-					fields[key] = encode(value[key], depth + 1)
+					fields[str(key)] = encode(value[key], depth + 1)
 					if not valid:
 						return null
 				return fields

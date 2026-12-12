@@ -4,6 +4,7 @@ const Session := preload("res://scripts/core/session.gd")
 const Editor := preload("res://scripts/ui/editor.gd")
 const HUD := preload("res://scripts/ui/hud.gd")
 const Selection := preload("res://scripts/presentation/selection.gd")
+const Layers := preload("res://scripts/presentation/land_layers.gd")
 const Camera := preload("res://scripts/presentation/map_camera.gd")
 const StreetsView := preload("res://scripts/presentation/streets_view.gd")
 const Town := preload("res://scripts/presentation/town_view.gd")
@@ -14,6 +15,7 @@ var map := game.map
 var editor := Editor.new(game)
 var hud := HUD.new()
 var selection := Selection.new()
+var layers := Layers.new()
 var streets := StreetsView.new()
 var town := Town.new()
 
@@ -21,6 +23,8 @@ func _ready() -> void:
 	add_child(preload("res://scripts/presentation/terrain.gd").new())
 	streets.map = map
 	add_child(streets)
+	layers.map = map
+	add_child(layers)
 	add_child(town)
 	selection.editor = editor
 	add_child(selection)
@@ -53,7 +57,17 @@ func _refresh() -> void:
 
 const SHORTCUTS := {"straight":KEY_R,"curve":KEY_C,"split":KEY_X,"join":KEY_M,"build":KEY_B,
 	"undo":KEY_Z,"redo":KEY_Y,"save":KEY_F5,"load":KEY_F9,"home":KEY_HOME,"inspect":KEY_ESCAPE,
-	"plus":KEY_EQUAL,"minus":KEY_MINUS}
+	"plus":KEY_EQUAL,"minus":KEY_MINUS,"toggle":KEY_SPACE,"day":KEY_N}
+
+func _process(delta: float) -> void:
+	if game.clock.speed == 0:
+		return
+	var old_hour := game.clock.hour
+	if game.advance(delta) > 0:
+		layers.queue_redraw()
+		hud.refresh()
+	elif old_hour != game.clock.hour:
+		hud.update_time()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -71,12 +85,29 @@ func _preview(point: Vector2) -> void:
 
 func _pick(point: Vector2, inspect: bool) -> void:
 	var revision := game.revision
+	hud.page = ""
 	editor.pick(point,inspect,town.hit(point),camera.zoom.x)
 	_update_map(revision)
 
 func _act(action: String) -> void:
 	var revision := game.revision
+	if action in Editor.TOOLS and action != "inspect":
+		game.clock.speed = 0
+		hud.page = ""
+	if action.begins_with("layer_"):
+		layers.layer = action.trim_prefix("layer_")
+		layers.queue_redraw()
 	match action:
+		"toggle":
+			game.clock.speed = 0 if game.clock.speed else game.rate
+			editor.reset()
+		"speed":
+			game.rate = {1:2,2:4,4:1}[game.rate]
+			if game.clock.speed:
+				game.clock.speed = game.rate
+		"day":
+			game.next_day()
+			layers.queue_redraw()
 		"home":
 			camera.home()
 		"plus","minus":
@@ -84,14 +115,16 @@ func _act(action: String) -> void:
 		"finish":
 			editor.reset()
 		_:
-			editor.act(action)
+			if not action.begins_with("layer_"):
+				editor.act(action)
 	_update_map(revision)
 
 func _update_map(revision: int) -> void:
 	if game.revision != revision:
 		streets.queue_redraw()
+		layers.queue_redraw()
 		town.rebuild(map)
-	var faded := editor.tool in ["build","split","join","move","straight","curve"]
+	var faded := not layers.layer.is_empty() or editor.tool in ["build","split","join","move","straight","curve"]
 	if faded != town.faded:
 		town.faded = faded
 		town.queue_redraw()

@@ -1,0 +1,27 @@
+{
+  "initial_treasury": 600.0,
+  "initial_tax_rate": 0.10,
+  "initial_occupancy": 0.66,
+  "working_fraction": 0.55,
+  "daily_household_earnings": 0.081,
+  "daily_trade_earnings": 0.38,
+  "wage_fraction": 0.62,
+  "rent_fraction": 0.15,
+  "staple_cost": 0.076,
+  "daily_interest": 0.0005,
+  "road_upkeep_per_area": 0.000004,
+  "building_upkeep_fraction": 0.002,
+  "groups": {
+    "workers": {"savings": 0.8, "organisation": 0.22},
+    "traders": {"savings": 2.5, "organisation": 0.55},
+    "clergy": {"savings": 3.2, "organisation": 0.70}
+  },
+  "residential_group": {
+    "church": "clergy",
+    "shop": "traders",
+    "market": "traders",
+    "warehouse": "traders",
+    "mill": "traders",
+    "bakery": "traders"
+  }
+}

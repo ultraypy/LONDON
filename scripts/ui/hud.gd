@@ -2,12 +2,14 @@ extends CanvasLayer
 
 const W := preload("res://scripts/ui/widgets.gd")
 const Editor := preload("res://scripts/ui/editor.gd")
-const Geo := preload("res://scripts/world/geometry.gd")
+const Panels := preload("res://scripts/ui/city_panels.gd")
 signal action(id: String)
 var base := Control.new()
 var editor: Editor
 var page := ""
 var content: Control
+var time_label: Label
+var active_layer := ""
 
 func _ready() -> void:
 	var font := SystemFont.new()
@@ -22,9 +24,20 @@ func _ready() -> void:
 	refresh()
 
 func _press(id: String) -> void:
-	if id == "menu":
+	if id == "menu" or Panels.PAGES.has(id):
 		page = "" if page == id else id
-		refresh()
+		action.emit("inspect")
+		return
+	if id.begins_with("layer_"):
+		active_layer = id.trim_prefix("layer_")
+		action.emit(id)
+		return
+	if id == "dismiss":
+		page = ""
+		action.emit("inspect")
+		return
+	if id in ["speed","toggle","day","home","plus","minus","save"]:
+		action.emit(id)
 		return
 	page = ""
 	action.emit(id)
@@ -40,15 +53,29 @@ func refresh() -> void:
 	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var map := editor.game.map
+	var state := editor.game.state
 	var top := W.panel(content)
 	top.custom_minimum_size.y = 46
 	W.icon(top,"crest")
 	W.label(top," LONDON  ",21)
 	W.divider(top)
-	W.label(top,"   泰晤士河北岸   ",17,W.GOLD)
+	W.label(top," 泰晤士河北岸 ",16,W.GOLD)
 	W.divider(top)
-	W.label(top,"   街区  %d     宅地  %d     建筑  %d   " % [map.blocks.size(),map.lots.size(),map.buildings.size()],17)
+	W.icon(top,"economy")
+	W.label(top,"%.1f  " % state.treasury,18)
+	W.icon(top,"people")
+	W.label(top,"%d   " % state.population,18)
+	var status := "缺粮" if state.unmet > 0.1 else ("负债" if state.debt > 0 else "平稳")
+	W.label(top,status+"  ",16,W.GOLD if status != "平稳" else Color("a3d6bb"))
 	W.dock(top,Control.PRESET_TOP_LEFT,Vector2(18,16))
+	var time := W.panel(content)
+	time_label = W.label(time,"",17)
+	time_label.custom_minimum_size.x = 138
+	update_time()
+	W.button(time,"toggle","",_press,false,"play" if editor.game.clock.speed == 0 else "pause")
+	W.button(time,"speed","%d×" % editor.game.rate,_press)
+	W.button(time,"day","次日",_press)
+	W.dock(time,Control.PRESET_CENTER_TOP,Vector2(72,16))
 	var file := W.panel(content)
 	for id: String in ["undo","redo","save","load","menu"]:
 		var caption: String = {"save":"保存","load":"读取"}.get(id,"")
@@ -59,6 +86,10 @@ func refresh() -> void:
 	for id: String in ["plus","home","minus"]:
 		W.button(zoom,id,"",_press,false,id)
 	W.dock(zoom,Control.PRESET_CENTER_RIGHT,Vector2(-18,0))
+	var pages := W.panel(content,true)
+	for id: String in Panels.PAGES:
+		W.button(pages,id,Panels.PAGES[id],_press,page == id,id,true)
+	W.dock(pages,Control.PRESET_CENTER_LEFT,Vector2(18,0))
 	var tools := W.panel(content)
 	for id: String in Editor.TOOLS:
 		if id in ["straight","split","build"]:
@@ -70,6 +101,8 @@ func refresh() -> void:
 	var caption := editor.message
 	if caption.is_empty() and editor.tool != "inspect":
 		caption = Editor.HELP[editor.tool]
+		if editor.tool == "build":
+			caption += "   ·   %s  %d" % [map.catalogue[editor.kind].name,map.catalogue[editor.kind].cost]
 	if not caption.is_empty():
 		var toast := W.panel(content,false,10)
 		W.label(toast,"  " + caption + "  ",17,W.TEXT)
@@ -93,18 +126,14 @@ func refresh() -> void:
 		W.button(options,"angle","45° 约束",_press,editor.constrain)
 		W.button(options,"finish","结束",_press,false,"close")
 		W.dock(options,Control.PRESET_CENTER_BOTTOM,Vector2(0,-155))
+	var current := page
 	if editor.tool == "inspect" and editor.selected != -1:
-		_inspect()
+		current = "inspect"
+	if current == "inspect" or Panels.PAGES.has(current):
+		var panel := W.panel(content,true,14)
+		panel.custom_minimum_size.x = 260
+		Panels.populate(panel,current,editor,_press,active_layer)
+		W.dock(panel,Control.PRESET_CENTER_LEFT,Vector2(98,0))
 
-func _inspect() -> void:
-	var map := editor.game.map
-	var lot := map.find_lot(editor.selected)
-	if lot.is_empty():
-		return
-	var panel := W.panel(content,true,14)
-	var building := map.occupant(lot.id)
-	var title := "空地" if building.is_empty() else str(map.catalogue[building.kind].name)
-	W.label(panel,"%s  ·  宅地 %d" % [title, lot.id],21,W.GOLD)
-	W.label(panel,"第 %d 街区" % (lot.block+1),16,W.PALE)
-	W.label(panel,"面积  %.0f    临街  %.1f" % [Geo.area(lot.poly),map.frontage(lot)],17)
-	W.dock(panel,Control.PRESET_BOTTOM_LEFT,Vector2(18,-100))
+func update_time() -> void:
+	time_label.text = "  第 %d 日   %02d:00  " % [editor.game.state.day+1,editor.game.clock.hour]
