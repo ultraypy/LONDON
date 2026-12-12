@@ -90,7 +90,7 @@ func travel(redo: bool) -> String:
 	return ""
 
 func edit(op: String, args: Dictionary) -> String:
-	if not state.council.office and op not in ["empty","sample","campaign","choice","petition","negotiate"]:
+	if not state.council.office and op not in ["empty","sample","sandbox","campaign","choice","petition","negotiate"]:
 		return "当前在野，可在议会争取复职"
 	var before := snapshot()
 	var error := ""
@@ -150,16 +150,20 @@ func edit(op: String, args: Dictionary) -> String:
 			error = map.join(args.id, args.second)
 		"empty":
 			map.restore(Map.new().snapshot())
-		"sample","campaign":
+		"sample","campaign","sandbox":
 			map.restore(Settlement.create().snapshot())
 		_:
 			return "未知操作"
 	if error.is_empty():
-		if op in ["empty","sample","campaign"]:
+		if op in ["empty","sample","campaign","sandbox"]:
 			state = Foundation.start(map)
 			Market.initialize(map,state)
 			Council.initialize(state)
 			History.initialize(state,op == "campaign")
+			if op == "sandbox":
+				state.council.charter = args.charter
+				state.external_trade = 0.52 if args.scarce else 1.0
+				state.treasury = 180.0 if args.scarce else 600.0
 			Watch.initialize(map,state)
 			clock = Clock.new()
 		elif op in ["straight","curve","move","erase","build","demolish","split","join"]:

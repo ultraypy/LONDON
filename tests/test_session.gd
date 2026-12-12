@@ -41,6 +41,11 @@ func _init() -> void:
 	check(game.snapshot() == before,"insufficient funds leaves map intact")
 	check(Save.save({"map":original.map,"state":{},"clock":original.clock},path).is_empty(),"write invalid state")
 	check(not game.load_game(path).is_empty() and game.snapshot() == before,"reject semantic mismatch")
+	check(game.edit("sandbox",{"scarce":true,"charter":true}).is_empty(),"custom sandbox")
+	check(game.state.council.charter and game.state.treasury == 180.0 and game.state.trade_factor == 0.52,"sandbox options")
+	for i in 55:
+		game.next_day()
+	check(game.state.history.outcome.is_empty() and game.state.external_trade == 0.52,"no campaign override")
 	for suffix: String in ["",".tmp",".bak"]:
 		if FileAccess.file_exists(path+suffix):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path+suffix))

@@ -28,6 +28,8 @@ var bend := Vector2.INF
 var cursor := Vector2.INF
 var message := ""
 var save_path := Save.DEFAULT_PATH
+var scarce := false
+var charter := false
 
 func _init(session: Session) -> void:
 	game = session
@@ -94,6 +96,8 @@ func act(action: String) -> void:
 				message = game.travel(action == "redo")
 			"empty","sample","campaign":
 				message = game.edit(action,{})
+			"sandbox":
+				message = game.edit(action,{"scarce":scarce,"charter":charter})
 
 func pick(point: Vector2, inspect: bool, hit: int, zoom: float) -> void:
 	message = ""

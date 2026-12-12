@@ -27,6 +27,15 @@ func _ready() -> void:
 	refresh()
 
 func _press(id: String) -> void:
+	if id in ["rules","scarce","charter"]:
+		if id == "rules":
+			page = "rules"
+		elif id == "scarce":
+			editor.scarce = not editor.scarce
+		else:
+			editor.charter = not editor.charter
+		refresh()
+		return
 	if id == "menu" or Panels.PAGES.has(id):
 		page = "" if page == id else id
 		action.emit("inspect")
@@ -126,10 +135,19 @@ func refresh() -> void:
 		var menu := W.panel(content,true,10)
 		W.button(menu,"empty","空白地图",_press)
 		W.button(menu,"sample","重建河岸样例",_press)
+		W.button(menu,"rules","自定义沙盒",_press)
 		W.button(menu,"campaign","1381 · 六月风潮",_press)
 		W.label(menu,"可使用撤销恢复",15,W.PALE)
 		W.button(menu,"sound","音乐与音效    " + ("开" if audio_enabled else "关"),_press,audio_enabled)
 		W.dock(menu,Control.PRESET_TOP_RIGHT,Vector2(-18,84))
+	if page == "rules":
+		var rules := W.panel(content,true,12)
+		Panels.title(rules,"河岸沙盒",_press)
+		W.button(rules,"scarce","紧缺开局" if editor.scarce else "常规开局",_press,editor.scarce)
+		W.label(rules,"市库 180    进口 52%" if editor.scarce else "市库 600    进口 100%",16,W.PALE)
+		W.button(rules,"charter","设佃户议席" if editor.charter else "原议席制度",_press,editor.charter)
+		W.button(rules,"sandbox","开始沙盒",_press,true)
+		W.dock(rules,Control.PRESET_TOP_RIGHT,Vector2(-18,84))
 	if editor.tool == "build":
 		var kinds := W.panel(content)
 		for k: String in map.catalogue:
