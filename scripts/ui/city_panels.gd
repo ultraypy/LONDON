@@ -4,6 +4,7 @@ const W := preload("res://scripts/ui/widgets.gd")
 const Layers := preload("res://scripts/presentation/land_layers.gd")
 const Geo := preload("res://scripts/world/geometry.gd")
 const LandMarket := preload("res://scripts/simulation/land_market.gd")
+const Market := preload("res://scripts/simulation/market.gd")
 const PAGES := {"land":"土地","people":"人口","economy":"财政","layers":"图层"}
 
 static func title(panel: BoxContainer, text: String, press: Callable) -> void:
@@ -30,6 +31,8 @@ static func populate(panel: BoxContainer, page: String, editor: RefCounted, pres
 			W.label(panel,"业主  %s    经营  %s" % [Layers.OWNERS.get(b.owner,b.owner),Layers.OWNERS.get(b.operator,b.operator)],16,W.PALE)
 			W.label(panel,"居民 %d    雇员 %d" % [b.residents,b.employees])
 			W.label(panel,"税款 %.2f    维护 %.2f" % [b.tax,b.maintenance])
+			W.label(panel,"产销 %.1f    收入 %.2f" % [b.output,b.revenue])
+			W.label(panel,"库存    谷 %.1f   粉 %.1f   饼 %.1f" % [b.inventory.grain,b.inventory.flour,b.inventory.bread],16,W.PALE)
 		var offer := LandMarket.quote(map,state,lot)
 		if not offer.is_empty():
 			var deal: String = "收购土地" if offer.to == "commons" else "售予" + Layers.OWNERS[offer.to]
@@ -56,6 +59,12 @@ static func populate(panel: BoxContainer, page: String, editor: RefCounted, pres
 			W.label(panel,"最近一日",16,W.PALE)
 			W.label(panel,"税收 +%.2f    维护 −%.2f" % [state.taxes,state.upkeep])
 			W.label(panel,"税率  %d%%" % roundi(state.tax_rate*100))
+			var trade: Dictionary = state.market
+			W.label(panel,"商品       产出      库存      单价",16,W.PALE)
+			for good: String in Market.GOODS:
+				W.label(panel,"%s       %3.0f       %3.0f       %.3f" % [Market.rules[good].name,trade.production[good],trade.stock[good],trade.prices[good]],17)
+			W.label(panel,"进口谷物 %.0f    运费 %.2f" % [trade.imports,trade.freight],17)
+			W.label(panel,"售出面包 %.0f    缺口 %.1f%%" % [trade.sold,state.unmet * 100.0],17)
 		"layers":
 			for key: String in Layers.LABELS:
 				W.button(panel,"layer_"+key,Layers.LABELS[key],press,key==layer)

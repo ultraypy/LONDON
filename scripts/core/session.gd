@@ -8,6 +8,7 @@ const Validator := preload("res://scripts/world/map_validator.gd")
 const Clock := preload("res://scripts/core/simulation_clock.gd")
 const Foundation := preload("res://scripts/simulation/foundation.gd")
 const LandMarket := preload("res://scripts/simulation/land_market.gd")
+const Market := preload("res://scripts/simulation/market.gd")
 const LIMIT := 32
 
 var map := Settlement.create()
@@ -17,6 +18,9 @@ var rate := 1
 var undo_log: Array[Dictionary] = []
 var redo_log: Array[Dictionary] = []
 var revision := 0
+
+func _init() -> void:
+	Market.initialize(map,state)
 
 func snapshot() -> Dictionary:
 	return {"map":map.snapshot(),"state":state.duplicate(true),"clock":clock.snapshot()}
@@ -41,6 +45,11 @@ func load_game(path := Save.DEFAULT_PATH) -> String:
 		return "存档时间异常"
 	if not data.get("state") is Dictionary or not Foundation.valid(incoming,data.state):
 		return "存档中的城市记录异常"
+	if not data.state.has("market"):
+		Market.initialize(incoming,data.state)
+		data.map = incoming.snapshot()
+	if not Market.valid(incoming,data.state):
+		return "商品存量或运量记录异常"
 	_record(snapshot())
 	restore(data)
 	return ""
@@ -117,10 +126,12 @@ func edit(op: String, args: Dictionary) -> String:
 	if error.is_empty():
 		if op in ["empty","sample"]:
 			state = Foundation.start(map)
+			Market.initialize(map,state)
 			clock = Clock.new()
 		elif op != "transfer":
 			state.treasury -= cost
 			Foundation.reconcile(map,state,before.map)
+			Market.reconcile(map,state)
 		_record(before)
 	return error
 
@@ -131,7 +142,8 @@ func advance(seconds: float) -> int:
 	return days
 
 func next_day() -> void:
-	Foundation.step(map,state)
+	var shortage := Market.step(map,state)
+	Foundation.step(map,state,shortage)
 	redo_log.clear()
 
 static func _overlap(road: Dictionary, other: Dictionary) -> bool:

@@ -1,0 +1,10 @@
+{
+  "grain": {"name":"谷物", "category":"crop", "base":0.018, "producer":"farm", "consumer":"mill"},
+  "flour": {"name":"面粉", "category":"milled", "base":0.038, "producer":"mill", "consumer":"bakery"},
+  "bread": {"name":"面包", "category":"staple", "base":0.076, "producer":"bakery", "consumer":"retail"},
+  "throughput": {"farm":8, "warehouse":24, "mill":48, "bakery":48, "market":36, "shop":10},
+  "freight_per_pixel": 0.000003,
+  "import_share": 0.66,
+  "wholesale_share": 0.80,
+  "price_response": 0.20
+}

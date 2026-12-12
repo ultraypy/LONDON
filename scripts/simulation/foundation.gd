@@ -97,17 +97,23 @@ static func _ledger(map: City, state: Dictionary) -> void:
 	state.upkeep = state.road_upkeep
 	var wages := 0.0
 	for building: Dictionary in map.buildings:
-		var domestic: float = building.residents * rules.daily_household_earnings
-		var trade: float = building.employees * rules.daily_trade_earnings
 		var reach: float = 0.4 + 0.6 * building.access
-		building.tax = (domestic + trade) * reach * state.tax_rate
+		var domestic: float = building.residents * rules.daily_household_earnings * reach
+		var trade: float = building.employees * rules.daily_trade_earnings * reach
+		var operator: String = building.operator if state.groups.has(building.operator) else building.group
+		if state.has("market") and building.kind not in ["hall", "church"]:
+			# The buyer prepaid inputs. Return the recovered principal to the
+			# operator, then tax and distribute only the realised surplus.
+			var recovered := minf(building.outlay, building.revenue)
+			state.groups[operator].wealth += recovered
+			trade = building.revenue - recovered
+		building.tax = (domestic + trade) * state.tax_rate
 		state.taxes += building.tax
 		state.upkeep += building.maintenance
-		var net: float = reach * (1.0 - state.tax_rate)
+		var net: float = 1.0 - state.tax_rate
 		state.groups[building.group].wealth += domestic * net
 		wages += trade * net * rules.wage_fraction
 		var proceeds: float = trade * net * (1.0 - rules.wage_fraction)
-		var operator: String = building.operator if state.groups.has(building.operator) else building.group
 		if operator != building.landlord:
 			var rent: float = proceeds * rules.rent_fraction
 			if building.landlord == "commons":

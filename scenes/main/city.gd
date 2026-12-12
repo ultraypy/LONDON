@@ -24,6 +24,7 @@ func _ready() -> void:
 	streets.map = map
 	add_child(streets)
 	layers.map = map
+	layers.state = game.state
 	add_child(layers)
 	add_child(town)
 	selection.editor = editor
@@ -121,6 +122,7 @@ func _act(action: String) -> void:
 
 func _update_map(revision: int) -> void:
 	if game.revision != revision:
+		layers.state = game.state
 		streets.queue_redraw()
 		layers.queue_redraw()
 		town.rebuild(map)
