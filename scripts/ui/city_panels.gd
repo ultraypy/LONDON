@@ -5,7 +5,8 @@ const Layers := preload("res://scripts/presentation/land_layers.gd")
 const Geo := preload("res://scripts/world/geometry.gd")
 const LandMarket := preload("res://scripts/simulation/land_market.gd")
 const Market := preload("res://scripts/simulation/market.gd")
-const PAGES := {"land":"土地","people":"人口","economy":"财政","layers":"图层"}
+const Council := preload("res://scripts/simulation/council.gd")
+const PAGES := {"land":"土地","people":"人口","economy":"经济","politics":"议会","history":"纪事","layers":"图层"}
 
 static func title(panel: BoxContainer, text: String, press: Callable) -> void:
 	var row := HBoxContainer.new()
@@ -42,6 +43,15 @@ static func populate(panel: BoxContainer, page: String, editor: RefCounted, pres
 		return
 	title(panel,PAGES[page],press)
 	match page:
+		"politics":
+			_council(panel,state,press)
+		"history":
+			var events: Array = state.council.events
+			for i in range(events.size()-1,maxi(-1,events.size()-7),-1):
+				var entry: Dictionary = events[i]
+				var line := W.label(panel,"第 %d 日  %s" % [entry.day+1,entry.text],16)
+				line.custom_minimum_size.x = 330
+				line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		"land":
 			W.label(panel,"道路 %d 段    街区 %d 个" % [map.roads.size(), map.blocks.size()])
 			W.label(panel,"宅地 %d 块    建筑 %d 座" % [map.lots.size(), map.buildings.size()])
@@ -76,3 +86,27 @@ static func populate(panel: BoxContainer, page: String, editor: RefCounted, pres
 			elif not layer.is_empty():
 				W.label(panel,"深青  低值       暖黄  高值",16,W.PALE)
 			W.button(panel,"layer_","原貌",press,layer.is_empty())
+
+static func _council(panel: BoxContainer, state: Dictionary, press: Callable) -> void:
+	var c: Dictionary = state.council
+	var chair: String = "在任" if c.office else "在野"
+	W.label(panel,"%s    合法性 %.0f%%    税率 %.0f%%" % [chair,c.legitimacy*100,state.tax_rate*100])
+	W.label(panel,"代表与信任度    ·    点选洽谈三日协议",16,W.PALE)
+	for key: String in Council.GROUPS:
+		var f: Dictionary = c.factions[key]
+		var leader: Dictionary = Council.leaders[key]
+		var mark := "同盟" if f.allied else "洽谈"
+		var button := W.button(panel,"meet_"+key,"%s   %s    %d%%    %s" % [leader.office,leader.given,f.trust*100,mark],press)
+		button.tooltip_text = "%s · %s · %s" % [leader.family,leader.temper,leader.goal]
+	if c.office:
+		W.label(panel,"议案    ·    预计支持权重",16,W.PALE)
+		for motion: String in Council.MOTIONS:
+			var name: String = Council.MOTIONS[motion]
+			if motion == "relief" and c.relief:
+				name = "终止赈济"
+			if motion == "charter" and c.charter:
+				continue
+			var support: float = Council.vote(state,motion).yes
+			W.button(panel,"vote_"+motion,"%s   %.0f%%" % [name,support*100],press)
+	else:
+		W.button(panel,"vote_petition","申请复职",press)

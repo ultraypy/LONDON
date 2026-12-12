@@ -34,7 +34,7 @@ static func transfer(city: City, state: Dictionary, lot: Dictionary) -> String:
 	else:
 		state.treasury += offer.price
 		state.groups[offer.to].wealth -= offer.price
-	state.archive.lots.append(lot.duplicate(true))
+	state.archive.lots.append({"day":state.day,"record":lot.duplicate(true)})
 	lot.owner = offer.to
 	var building := city.occupant(lot.id)
 	if building.is_empty():

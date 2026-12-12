@@ -36,7 +36,7 @@ func _press(id: String) -> void:
 		page = ""
 		action.emit("inspect")
 		return
-	if id in ["speed","toggle","day","home","plus","minus","save"]:
+	if id in ["speed","toggle","day","home","plus","minus","save"] or id.begins_with("meet_") or id.begins_with("vote_"):
 		action.emit(id)
 		return
 	page = ""
@@ -66,6 +66,10 @@ func refresh() -> void:
 	W.icon(top,"people")
 	W.label(top,"%d   " % state.population,18)
 	var status := "缺粮" if state.unmet > 0.1 else ("负债" if state.debt > 0 else "平稳")
+	if state.council.protest:
+		status = "集会"
+	if not state.council.office:
+		status = "在野"
 	W.label(top,status+"  ",16,W.GOLD if status != "平稳" else Color("a3d6bb"))
 	W.dock(top,Control.PRESET_TOP_LEFT,Vector2(18,16))
 	var time := W.panel(content)

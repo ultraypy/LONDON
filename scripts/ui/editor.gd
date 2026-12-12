@@ -58,6 +58,14 @@ func act(action: String) -> void:
 		snap_grid = not snap_grid
 	elif action == "angle":
 		constrain = not constrain
+	elif action.begins_with("vote_") or action.begins_with("meet_"):
+		game.clock.speed = 0
+		if action.begins_with("meet_"):
+			message = game.edit("negotiate",{"key":action.trim_prefix("meet_")})
+		else:
+			message = game.edit(action.trim_prefix("vote_"),{})
+		if message.is_empty():
+			message = game.state.council.events.back().text
 	elif action == "transfer":
 		game.clock.speed = 0
 		message = game.edit("transfer",{"id":selected})

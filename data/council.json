@@ -1,0 +1,5 @@
+{
+  "workers":{"given":"艾伦","family":"河街木匠家族","office":"街坊代表","goal":"减轻口粮负担","temper":"直率","ambition":0.71,"loyalty":0.59,"ally":"clergy"},
+  "traders":{"given":"爱丽丝","family":"码头商户家族","office":"商户代表","goal":"减税与畅通货路","temper":"务实","ambition":0.65,"loyalty":0.55,"ally":"workers"},
+  "clergy":{"given":"托马斯","family":"北门书吏家族","office":"堂区代表","goal":"维持赈济与地租","temper":"审慎","ambition":0.41,"loyalty":0.62,"ally":"workers"}
+}

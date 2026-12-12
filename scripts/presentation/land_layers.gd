@@ -4,7 +4,7 @@ const Ground := preload("res://scripts/presentation/streets_view.gd")
 const Geo := preload("res://scripts/world/geometry.gd")
 const Map := preload("res://scripts/world/city_map.gd")
 const Camera := preload("res://scripts/presentation/map_camera.gd")
-const LABELS := {"value":"地价","owner":"产权","density":"人口","group":"阶层","activity":"经济","traffic":"货运"}
+const LABELS := {"value":"地价","owner":"产权","density":"人口","group":"阶层","activity":"经济","traffic":"货运","power":"政治影响"}
 const OWNERS := {"workers":"居民","traders":"商户","clergy":"教会","commons":"公地"}
 const COLORS := {"workers":"70bfac","traders":"e3ac5b","clergy":"ac9ede","commons":"a5b1c0"}
 
@@ -21,6 +21,9 @@ func _sample(lot: Dictionary) -> float:
 			return b.get("residents",0) * 10000.0 / Geo.area(lot.poly)
 		"activity":
 			return b.get("tax",0.0)
+		"power":
+			var group: Dictionary = state.groups.get(b.get("group",""),{})
+			return group.get("influence",0.0) * (b.get("residents",0) + b.get("employees",0))
 	return 0.0
 
 func _draw() -> void:
