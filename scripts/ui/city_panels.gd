@@ -3,6 +3,7 @@ extends RefCounted
 const W := preload("res://scripts/ui/widgets.gd")
 const Layers := preload("res://scripts/presentation/land_layers.gd")
 const Geo := preload("res://scripts/world/geometry.gd")
+const LandMarket := preload("res://scripts/simulation/land_market.gd")
 const PAGES := {"land":"土地","people":"人口","economy":"财政","layers":"图层"}
 
 static func title(panel: BoxContainer, text: String, press: Callable) -> void:
@@ -29,6 +30,12 @@ static func populate(panel: BoxContainer, page: String, editor: RefCounted, pres
 			W.label(panel,"业主  %s    经营  %s" % [Layers.OWNERS.get(b.owner,b.owner),Layers.OWNERS.get(b.operator,b.operator)],16,W.PALE)
 			W.label(panel,"居民 %d    雇员 %d" % [b.residents,b.employees])
 			W.label(panel,"税款 %.2f    维护 %.2f" % [b.tax,b.maintenance])
+		var offer := LandMarket.quote(map,state,lot)
+		if not offer.is_empty():
+			var deal: String = "收购土地" if offer.to == "commons" else "售予" + Layers.OWNERS[offer.to]
+			W.button(panel,"transfer","%s   %.1f" % [deal,offer.price],press)
+		else:
+			W.label(panel,"当前无交易意愿",16,W.PALE)
 		return
 	title(panel,PAGES[page],press)
 	match page:

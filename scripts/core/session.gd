@@ -7,6 +7,7 @@ const Save := preload("res://scripts/core/save_manager.gd")
 const Validator := preload("res://scripts/world/map_validator.gd")
 const Clock := preload("res://scripts/core/simulation_clock.gd")
 const Foundation := preload("res://scripts/simulation/foundation.gd")
+const LandMarket := preload("res://scripts/simulation/land_market.gd")
 const LIMIT := 32
 
 var map := Settlement.create()
@@ -65,6 +66,8 @@ func edit(op: String, args: Dictionary) -> String:
 	var error := ""
 	var cost := 0.0
 	match op:
+		"transfer":
+			error = LandMarket.transfer(map,state,map.find_lot(args.id))
 		"straight", "curve":
 			var segments := Streets.segments(args.a, args.b, args.width, args.get("bend", Vector2.INF))
 			for segment: Dictionary in segments:
@@ -115,7 +118,7 @@ func edit(op: String, args: Dictionary) -> String:
 		if op in ["empty","sample"]:
 			state = Foundation.start(map)
 			clock = Clock.new()
-		else:
+		elif op != "transfer":
 			state.treasury -= cost
 			Foundation.reconcile(map,state,before.map)
 		_record(before)

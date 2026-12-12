@@ -58,6 +58,11 @@ func act(action: String) -> void:
 		snap_grid = not snap_grid
 	elif action == "angle":
 		constrain = not constrain
+	elif action == "transfer":
+		game.clock.speed = 0
+		message = game.edit("transfer",{"id":selected})
+		if message.is_empty():
+			message = "产权交易已登记"
 	elif action == "width":
 		width = 30.0 if width == 20 else (14.0 if width == 30 else 20.0)
 	elif action == "save":
