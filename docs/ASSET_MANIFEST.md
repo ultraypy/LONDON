@@ -78,3 +78,30 @@ Lower left sprite at (25%, 75%): low broad informal cluster of irregular olive g
 ```
 
 </details>
+
+## 地表资源 v1
+
+地表共用上述年代假设和许可状态。内置 ImageGen 分别生成两张不透明纹理，以文件名为 Asset ID，类别为地表，无碰撞体。锚点按世界投影原点 (0, 0) 连续采样。河道为技术试验曲线，实际历史河岸线及潮汐变化均为 **OPEN**。着色器 `assets/terrain/estuary.gdshader` 结合地表投影和两岸采样值生成浅滩、水线与坡面，`scripts/presentation/terrain.gd` 缓存芦苇笔触。水域判定调用 `scripts/world/river.gd` 的 `wet`。
+
+| 文件 | 名称及用途 | 分辨率 px | SHA-256 |
+|---|---|---:|---|
+| `terrain/meadow.png` | 草甸与野花，陆地底色及岸边纹理 | 1536×1024 | `E5609B5F9C23B4C9A85ACA01FAC9ACDA697EDF3081BE7DF74DFA0294278BD94A` |
+| `terrain/current.png` | 水面与反光，河道纹理 | 1536×1024 | `68B6D802588D5CBB778B3C513BC43B37CDB74CB6B4A902A43441A67D9FDF5CFD` |
+
+<details><summary>meadow.png</summary>
+
+```text
+Use case: stylized-concept. Produce a SINGLE seamless texture for the ground layer of a hand-painted historical medieval city builder in a refined English gouache illustration style. Landscape format 1536 x 1024. Orthographic 35 degree bird's eye view, completely flat plane filled edge to edge, no horizon or perspective. Tileable across every edge. Soft daylight from the upper left. Luminous and fresh muted colors, fine dry-brush opaque paint, subtle paper tooth. Quiet, deliberately restrained natural variation suitable for a strategy map with buildings to be added later. No border, text, linework, structures, roads, creatures, props, shadows, frames or watermark. No vignette or gradient in lighting. Please make an absolutely seamless game texture, equal density across the frame, no focal point.
+An unbroken carpet of English meadow grass seen from high enough that this area represents a hundred metres of grassland. Warm soft mossy olive green and pale yellow-green spring foliage with subtle mottled patches of golden buff grass and cooler sage. Tiny delicate clumps of fine blades in different orientations, short dry brush flecks over layered broken broad gouache brush strokes. Gentle, sunlit. A few very small sparse dots of cream, white and soft yellow wildflowers in loose natural clusters, scattered unobtrusively. Grass only, no large flowers, no bushes, no trees, no water, no bare dirt patch, no paths, no large objects, no dark spots or sharp contrast.
+```
+
+</details>
+
+<details><summary>current.png</summary>
+
+```text
+Use case: stylized-concept. Produce a SINGLE seamless texture for the ground layer of a hand-painted historical medieval city builder in a refined English gouache illustration style. Landscape format 1536 x 1024. Orthographic 35 degree bird's eye view, completely flat plane filled edge to edge, no horizon or perspective. Tileable across every edge. Soft daylight from the upper left. Luminous and fresh muted colors, fine dry-brush opaque paint, subtle paper tooth. Quiet, deliberately restrained natural variation suitable for a strategy map with buildings to be added later. No border, text, linework, structures, roads, creatures, props, shadows, frames or watermark. No vignette or gradient in lighting. Please make an absolutely seamless game texture, equal density across the frame, no focal point.
+Entire image shows only the calm, broad surface of the River Thames, a hundred metres of gently rippled water. Soft luminous low-saturation midtone slate blue-grey water faintly tending towards teal, subtly mottled deeper and lighter patches. Fine horizontal short broken gouache brush strokes, small delicate pale silver and ivory sunlight glints scattered softly here and there in tiny clusters, lots of watery, calm negative space. Natural silky ripples in muted steel blue and darker cool blue-grey along a gently flowing river. No shore, vegetation, rocks, boats or land. No distinct reflections apart from scattered tiny horizontal glints. No large waves, no whitecaps or foam.
+```
+
+</details>
