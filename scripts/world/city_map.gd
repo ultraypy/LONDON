@@ -110,6 +110,8 @@ func change_roads(proposal: Array) -> String:
 		if not reason.is_empty():
 			return reason
 	var faces := Geo.blocks(proposal)
+	if proposal.size() > roads.size() and faces.size() < blocks.size():
+		return "该路段将使街区失效，请从街边起笔"
 	var result: Array = []
 	var previous := serial
 	for i in faces.size():
@@ -138,9 +140,35 @@ func change_roads(proposal: Array) -> String:
 		if not assigned:
 			serial = previous
 			return "改道会占用建筑或使其失去宅地"
+	if not _retains_titles(result):
+		serial = previous
+		return "改道会改变已登记的产权或使用权"
 	for id: int in links:
 		links[id].lot = id
 	roads = proposal
 	blocks = faces
 	lots = result
 	return ""
+
+# Replotting may remove a road strip, but cannot reassign another owner's land.
+func _retains_titles(proposed: Array) -> bool:
+	var ids := {}
+	for lot: Dictionary in proposed:
+		ids[lot.id] = true
+	for old: Dictionary in lots:
+		if ids.has(old.id) or (old.owner == "commons" and old.rights == "commons"):
+			continue
+		var kept := false
+		var box := Geo.bounds(old.poly)
+		for next: Dictionary in proposed:
+			if not box.intersects(Geo.bounds(next.poly)):
+				continue
+			for ring in Geometry2D.intersect_polygons(old.poly, next.poly):
+				if Geo.area(ring) < 0.1:
+					continue
+				if old.owner != next.owner or old.rights != next.rights:
+					return false
+				kept = true
+		if not kept:
+			return false
+	return true

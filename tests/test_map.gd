@@ -33,6 +33,12 @@ func _init() -> void:
 		quit(1)
 		return
 	var lot: Dictionary = map.lots[0]
+	var original := map.snapshot()
+	var detached := Streets.segments(Vector2(29,45),Vector2(82,45),14)
+	check(not map.change_roads(map.roads + detached).is_empty() and map.snapshot()==original,"no silent hole")
+	lot.owner = "traders"
+	check(not map.change_roads([]).is_empty(),"no loss of registered title")
+	lot.owner = "commons"
 	var area := Geo.area(lot.poly)
 	check(map.split_lot(lot.id, Vector2(56,55), Vector2(56,110)).is_empty(), "split")
 	check(map.place(lot.id, "house").is_empty(), "build")
