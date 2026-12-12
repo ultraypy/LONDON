@@ -1,0 +1,11 @@
+{
+  "house":     {"name":"民居","size":73, "radius":16, "beds":14,"jobs":0, "cost":14},
+  "shop":      {"name":"商铺","size":76, "radius":16, "beds":6, "jobs":3, "cost":23},
+  "farm":      {"name":"农庄","size":86, "radius":18, "beds":7, "jobs":5, "cost":25},
+  "mill":      {"name":"磨坊","size":86, "radius":17, "beds":4, "jobs":4, "cost":33},
+  "bakery":    {"name":"面包坊","size":77,"radius":16, "beds":5, "jobs":4, "cost":25},
+  "market":    {"name":"集市","size":86, "radius":18, "beds":0, "jobs":6, "cost":40},
+  "warehouse": {"name":"仓库","size":89, "radius":19, "beds":0, "jobs":4, "cost":31},
+  "church":    {"name":"教堂","size":102,"radius":20, "beds":4, "jobs":3, "cost":60},
+  "hall":      {"name":"市政厅","size":102,"radius":21,"beds":0, "jobs":5, "cost":70}
+}
