@@ -58,6 +58,12 @@ func act(action: String) -> void:
 		snap_grid = not snap_grid
 	elif action == "angle":
 		constrain = not constrain
+	elif action.begins_with("watch_") or action.begins_with("choice_"):
+		game.clock.speed = 0
+		if action.begins_with("choice_"):
+			message = game.edit("choice",{"public":action=="choice_left"})
+		else:
+			message = game.edit("watch",{"key":action.trim_prefix("watch_")})
 	elif action.begins_with("vote_") or action.begins_with("meet_"):
 		game.clock.speed = 0
 		if action.begins_with("meet_"):
@@ -86,7 +92,7 @@ func act(action: String) -> void:
 					message = "已读取存档"
 			"undo","redo":
 				message = game.travel(action == "redo")
-			"empty","sample":
+			"empty","sample","campaign":
 				message = game.edit(action,{})
 
 func pick(point: Vector2, inspect: bool, hit: int, zoom: float) -> void:

@@ -5,6 +5,7 @@ const Editor := preload("res://scripts/ui/editor.gd")
 const HUD := preload("res://scripts/ui/hud.gd")
 const Selection := preload("res://scripts/presentation/selection.gd")
 const Layers := preload("res://scripts/presentation/land_layers.gd")
+const History := preload("res://scripts/simulation/history.gd")
 const Camera := preload("res://scripts/presentation/map_camera.gd")
 const StreetsView := preload("res://scripts/presentation/streets_view.gd")
 const Town := preload("res://scripts/presentation/town_view.gd")
@@ -66,6 +67,9 @@ func _process(delta: float) -> void:
 	var old_hour := game.clock.hour
 	if game.advance(delta) > 0:
 		layers.queue_redraw()
+		if History.pending(game.state) or (game.state.history.campaign and game.state.day == 12):
+			hud.page = "history"
+			editor.reset()
 		hud.refresh()
 	elif old_hour != game.clock.hour:
 		hud.update_time()
@@ -92,6 +96,11 @@ func _pick(point: Vector2, inspect: bool) -> void:
 
 func _act(action: String) -> void:
 	var revision := game.revision
+	if action in ["day","toggle"] and History.pending(game.state):
+		hud.page = "history"
+		editor.reset()
+		hud.refresh()
+		return
 	if action in Editor.TOOLS and action != "inspect":
 		game.clock.speed = 0
 		hud.page = ""
@@ -118,6 +127,9 @@ func _act(action: String) -> void:
 		_:
 			if not action.begins_with("layer_"):
 				editor.act(action)
+	if action in ["campaign","load","day"] and (History.pending(game.state) or (game.state.history.campaign and game.state.day == 12)):
+		hud.page = "history"
+		editor.reset()
 	_update_map(revision)
 
 func _update_map(revision: int) -> void:

@@ -3,6 +3,7 @@ extends CanvasLayer
 const W := preload("res://scripts/ui/widgets.gd")
 const Editor := preload("res://scripts/ui/editor.gd")
 const Panels := preload("res://scripts/ui/city_panels.gd")
+const History := preload("res://scripts/simulation/history.gd")
 signal action(id: String)
 var base := Control.new()
 var editor: Editor
@@ -36,7 +37,7 @@ func _press(id: String) -> void:
 		page = ""
 		action.emit("inspect")
 		return
-	if id in ["speed","toggle","day","home","plus","minus","save"] or id.begins_with("meet_") or id.begins_with("vote_"):
+	if id in ["speed","toggle","day","home","plus","minus","save"] or id.begins_with("meet_") or id.begins_with("vote_") or id.begins_with("watch_") or id.begins_with("choice_"):
 		action.emit(id)
 		return
 	page = ""
@@ -115,6 +116,7 @@ func refresh() -> void:
 		var menu := W.panel(content,true,10)
 		W.button(menu,"empty","空白地图",_press)
 		W.button(menu,"sample","重建河岸样例",_press)
+		W.button(menu,"campaign","1381 · 六月风潮",_press)
 		W.label(menu,"可使用撤销恢复",15,W.PALE)
 		W.dock(menu,Control.PRESET_TOP_RIGHT,Vector2(-18,84))
 	if editor.tool == "build":
@@ -140,4 +142,8 @@ func refresh() -> void:
 		W.dock(panel,Control.PRESET_CENTER_LEFT,Vector2(98,0))
 
 func update_time() -> void:
-	time_label.text = "  第 %d 日   %02d:00  " % [editor.game.state.day+1,editor.game.clock.hour]
+	var state := editor.game.state
+	var date := "第 %d 日" % (state.day + 1)
+	if state.history.campaign and state.day < 12:
+		date = "6 月 %d 日" % (11 + state.day)
+	time_label.text = "  %s   %02d:00  " % [date,editor.game.clock.hour]

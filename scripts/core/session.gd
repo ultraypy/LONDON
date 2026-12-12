@@ -10,6 +10,8 @@ const Foundation := preload("res://scripts/simulation/foundation.gd")
 const LandMarket := preload("res://scripts/simulation/land_market.gd")
 const Market := preload("res://scripts/simulation/market.gd")
 const Council := preload("res://scripts/simulation/council.gd")
+const Watch := preload("res://scripts/simulation/watch.gd")
+const History := preload("res://scripts/simulation/history.gd")
 const LIMIT := 32
 
 var map := Settlement.create()
@@ -23,6 +25,8 @@ var revision := 0
 func _init() -> void:
 	Market.initialize(map,state)
 	Council.initialize(state)
+	History.initialize(state)
+	Watch.initialize(map,state)
 
 func snapshot() -> Dictionary:
 	return {"map":map.snapshot(),"state":state.duplicate(true),"clock":clock.snapshot()}
@@ -56,6 +60,15 @@ func load_game(path := Save.DEFAULT_PATH) -> String:
 		Council.initialize(data.state)
 	if not Council.valid(data.state):
 		return "议会记录异常"
+	if not data.state.has("history"):
+		History.initialize(data.state)
+	if not History.valid(data.state):
+		return "情境记录异常"
+	if not data.state.has("watch"):
+		Watch.initialize(incoming,data.state)
+		data.map = incoming.snapshot()
+	if not Watch.valid(incoming,data.state):
+		return "值役记录异常"
 	_record(snapshot())
 	restore(data)
 	return ""
@@ -77,12 +90,18 @@ func travel(redo: bool) -> String:
 	return ""
 
 func edit(op: String, args: Dictionary) -> String:
-	if not state.council.office and op not in ["empty","sample","petition","negotiate"]:
+	if not state.council.office and op not in ["empty","sample","campaign","choice","petition","negotiate"]:
 		return "当前在野，可在议会争取复职"
 	var before := snapshot()
 	var error := ""
 	var cost := 0.0
 	match op:
+		"watch":
+			error = Watch.command(map,state,args.key)
+		"choice":
+			error = History.decide(state,args.public)
+			if error.is_empty():
+				Watch.prepare(map,state)
 		"negotiate":
 			error = Council.negotiate(state,args.key)
 		"raise_tax","cut_tax","relief","charter","petition":
@@ -131,34 +150,50 @@ func edit(op: String, args: Dictionary) -> String:
 			error = map.join(args.id, args.second)
 		"empty":
 			map.restore(Map.new().snapshot())
-		"sample":
+		"sample","campaign":
 			map.restore(Settlement.create().snapshot())
 		_:
 			return "未知操作"
 	if error.is_empty():
-		if op in ["empty","sample"]:
+		if op in ["empty","sample","campaign"]:
 			state = Foundation.start(map)
 			Market.initialize(map,state)
 			Council.initialize(state)
+			History.initialize(state,op == "campaign")
+			Watch.initialize(map,state)
 			clock = Clock.new()
 		elif op in ["straight","curve","move","erase","build","demolish","split","join"]:
 			state.treasury -= cost
 			Foundation.reconcile(map,state,before.map)
 			Market.reconcile(map,state)
+			Watch.reconcile(map,state)
 		_record(before)
 	return error
 
 func advance(seconds: float) -> int:
+	if History.pending(state):
+		clock.speed = 0
+		return 0
 	var days := clock.advance(seconds)
 	for i in days:
 		next_day()
+		if History.pending(state):
+			return i + 1
 	return days
 
 func next_day() -> void:
+	if History.pending(state):
+		clock.speed = 0
+		return
 	Council.prepare(state)
+	Watch.prepare(map,state)
 	var shortage := Market.step(map,state)
 	Foundation.step(map,state,shortage)
+	Watch.step(map,state)
 	Council.step(map,state)
+	History.step(state)
+	if History.pending(state):
+		clock.speed = 0
 	redo_log.clear()
 
 static func _overlap(road: Dictionary, other: Dictionary) -> bool:

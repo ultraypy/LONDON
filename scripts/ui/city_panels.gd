@@ -6,7 +6,8 @@ const Geo := preload("res://scripts/world/geometry.gd")
 const LandMarket := preload("res://scripts/simulation/land_market.gd")
 const Market := preload("res://scripts/simulation/market.gd")
 const Council := preload("res://scripts/simulation/council.gd")
-const PAGES := {"land":"土地","people":"人口","economy":"经济","politics":"议会","history":"纪事","layers":"图层"}
+const History := preload("res://scripts/simulation/history.gd")
+const PAGES := {"land":"土地","people":"人口","economy":"经济","politics":"议会","military":"城防","diplomacy":"外交","history":"纪事","layers":"图层"}
 
 static func title(panel: BoxContainer, text: String, press: Callable) -> void:
 	var row := HBoxContainer.new()
@@ -45,9 +46,38 @@ static func populate(panel: BoxContainer, page: String, editor: RefCounted, pres
 	match page:
 		"politics":
 			_council(panel,state,press)
+		"military":
+			var duty: Dictionary = state.watch
+			W.label(panel,"值役 %d 人    剩余劳力 %d" % [state.reserve,state.labour])
+			W.label(panel,"补给 %.0f%%    支出 %.2f" % [duty.supplies*100,duty.cost])
+			if duty.block >= 0:
+				W.label(panel,"第 %d 街区    覆盖 %.0f%%" % [duty.block+1,duty.control*100])
+			W.button(panel,"watch_levy","征募 8 人",press)
+			W.button(panel,"watch_release","解役 8 人",press)
+			W.button(panel,"watch_deploy","轮调辖区",press)
+		"diplomacy":
+			W.label(panel,"腹地关系 %.0f%%" % (state.watch.relation*100))
+			W.label(panel,"进口额度 %.0f%%" % (state.trade_factor*100))
+			W.label(panel,"通商协约剩余 %d 日" % state.watch.treaty,16,W.PALE)
+			W.button(panel,"watch_embargo","中止通商",press)
+			W.button(panel,"watch_treaty","商谈三十日协约",press)
 		"history":
+			if state.history.campaign:
+				W.label(panel,"1381 · 六月风潮    情境推演",17,W.GOLD)
+				W.label(panel,"十二日内缺粮 ≤ 3 日，期末无债务",16)
+				W.label(panel,"已缺粮 %d 日   %s" % [state.history.short_days,state.history.outcome],16,W.PALE)
+			if History.pending(state):
+				var e: Dictionary = History.events[state.history.cursor]
+				W.label(panel,e.date+"    "+e.title,18,W.GOLD)
+				for text: String in [e.record,e.choice]:
+					var copy := W.label(panel,text,17)
+					copy.custom_minimum_size.x = 316
+					copy.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				W.button(panel,"choice_left",e.left,press)
+				W.button(panel,"choice_right",e.right,press)
+				return
 			var events: Array = state.council.events
-			for i in range(events.size()-1,maxi(-1,events.size()-7),-1):
+			for i in range(events.size()-1,maxi(-1,events.size()-6),-1):
 				var entry: Dictionary = events[i]
 				var line := W.label(panel,"第 %d 日  %s" % [entry.day+1,entry.text],16)
 				line.custom_minimum_size.x = 330
