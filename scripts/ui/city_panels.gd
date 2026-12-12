@@ -132,7 +132,7 @@ static func _council(panel: BoxContainer, state: Dictionary, press: Callable) ->
 		var leader: Dictionary = Council.leaders[key]
 		var mark := "同盟" if f.allied else "洽谈"
 		var button := W.button(panel,"meet_"+key,"%s   %s    %d%%    %s" % [leader.office,leader.given,f.trust*100,mark],press)
-		button.tooltip_text = "%s · %s · %s" % [leader.family,leader.temper,leader.goal]
+		button.tooltip_text = W.Language.text("%s · %s · %s" % [leader.family,leader.temper,leader.goal])
 	if c.office:
 		W.label(panel,"议案    ·    预计支持权重",16,W.PALE)
 		for motion: String in Council.MOTIONS:

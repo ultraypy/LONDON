@@ -3,6 +3,7 @@ extends CanvasLayer
 const W := preload("res://scripts/ui/widgets.gd")
 const Editor := preload("res://scripts/ui/editor.gd")
 const Panels := preload("res://scripts/ui/city_panels.gd")
+const Language := preload("res://scripts/ui/language.gd")
 signal action(id: String)
 var base := Control.new()
 var editor: Editor
@@ -27,6 +28,10 @@ func _ready() -> void:
 	refresh()
 
 func _press(id: String) -> void:
+	if id == "language":
+		Language.english = not Language.english
+		refresh()
+		return
 	if id in ["rules","scarce","charter"]:
 		if id == "rules":
 			page = "rules"
@@ -99,7 +104,7 @@ func refresh() -> void:
 	for id: String in ["undo","redo","save","load","menu"]:
 		var caption: String = {"save":"保存","load":"读取"}.get(id,"")
 		var btn := W.button(file,id,caption,_press,page == id,id)
-		btn.tooltip_text = {"undo":"撤销  Z","redo":"重做  Y","menu":"地图菜单"}.get(id,"")
+		btn.tooltip_text = Language.text({"undo":"撤销  Z","redo":"重做  Y","menu":"地图菜单"}.get(id,""))
 	W.dock(file,Control.PRESET_TOP_RIGHT,Vector2(-18,16))
 	var zoom := W.panel(content,true)
 	for id: String in ["plus","home","minus"]:
@@ -115,7 +120,7 @@ func refresh() -> void:
 			W.divider(tools)
 		var btn := W.button(tools,id,Editor.TOOLS[id],_press,id == editor.tool,id,true)
 		btn.custom_minimum_size.x = 76
-		btn.tooltip_text = Editor.HELP[id]
+		btn.tooltip_text = Language.text(Editor.HELP[id])
 	W.dock(tools,Control.PRESET_CENTER_BOTTOM,Vector2(0,-16))
 	var caption := editor.message
 	if caption.is_empty() and editor.tool != "inspect":
@@ -139,6 +144,7 @@ func refresh() -> void:
 		W.button(menu,"campaign","1381 · 六月风潮",_press)
 		W.label(menu,"可使用撤销恢复",15,W.PALE)
 		W.button(menu,"sound","音乐与音效    " + ("开" if audio_enabled else "关"),_press,audio_enabled)
+		W.button(menu,"language","简体中文" if Language.english else "English",_press)
 		W.dock(menu,Control.PRESET_TOP_RIGHT,Vector2(-18,84))
 	if page == "rules":
 		var rules := W.panel(content,true,12)
@@ -168,11 +174,12 @@ func refresh() -> void:
 		var panel := W.panel(content,true,14)
 		panel.custom_minimum_size.x = 260
 		Panels.populate(panel,current,editor,_press,active_layer)
-		W.dock(panel,Control.PRESET_CENTER_LEFT,Vector2(98,0))
+		var left := W.shell(pages).get_combined_minimum_size().x + 27
+		W.dock(panel,Control.PRESET_CENTER_LEFT,Vector2(left,0))
 
 func update_time() -> void:
 	var state := editor.game.state
 	var date := "第 %d 日" % (state.day + 1)
 	if state.history.campaign and state.day < 12:
 		date = "6 月 %d 日" % (11 + state.day)
-	time_label.text = "  %s   %02d:00  " % [date,editor.game.clock.hour]
+	time_label.text = Language.text("  %s   %02d:00  " % [date,editor.game.clock.hour])

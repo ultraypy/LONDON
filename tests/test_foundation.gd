@@ -1,5 +1,7 @@
 extends SceneTree
 
+const LandMarket := preload("res://scripts/simulation/land_market.gd")
+
 const City := preload("res://scripts/world/city_map.gd")
 const Settlement := preload("res://scripts/world/settlement.gd")
 const Foundation := preload("res://scripts/simulation/foundation.gd")
@@ -109,10 +111,13 @@ func _test_housing() -> void:
 	_check(state.jobs == 0 and Foundation.valid(map, state), "former employees released")
 	Foundation.step(map, state)
 	_check(state.population < count and state.migration == -1, "emigration")
+	_check(not map.change_roads([]).is_empty(), "street removal cannot erase the lease")
+	_check(LandMarket.transfer(map,state,lot).is_empty(), "purchase vacated land before clearing the streets")
+	_check(state.archive.lots.back().record.owner == "clergy", "retired title recorded")
 	before = map.snapshot()
 	_check(map.change_roads([]).is_empty(), "remove roads")
 	Foundation.reconcile(map, state, before)
-	_check(state.archive.lots.back().record.owner == "clergy", "retired title recorded")
+	_check(state.archive.lots.back().record.owner == "commons", "cleared public land recorded")
 
 
 func _test_finance() -> void:

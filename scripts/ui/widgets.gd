@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Glyph := preload("res://scripts/ui/glyph.gd")
+const Language := preload("res://scripts/ui/language.gd")
 const INK := Color("182e30")
 const TEXT := Color("f6f2e4")
 const GOLD := Color("e7c382")
@@ -36,7 +37,7 @@ static func shell(row: BoxContainer) -> PanelContainer:
 
 static func label(parent: Node, content: String, size := 18, color := TEXT) -> Label:
 	var result := Label.new()
-	result.text = content
+	result.text = Language.text(content)
 	result.add_theme_color_override("font_color",color)
 	result.add_theme_font_size_override("font_size",size)
 	result.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -55,6 +56,7 @@ static func icon(parent: Node, action: String, color := GOLD) -> Control:
 
 static func button(parent: Node, action: String, title: String, callback: Callable, active := false, symbol := "", vertical := false) -> Button:
 	var button := Button.new()
+	parent.add_child(button)
 	button.name = "Action_" + action
 	button.focus_mode = Control.FOCUS_NONE
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -71,13 +73,14 @@ static func button(parent: Node, action: String, title: String, callback: Callab
 	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	if not symbol.is_empty():
 		icon(row,symbol,color)
+	var caption_width := 0
 	if not title.is_empty():
 		var text := label(row,title,16 if vertical else 17,color)
 		text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		caption_width = ceili(text.get_combined_minimum_size().x)
 	var icon_width := 31 if not symbol.is_empty() and not title.is_empty() and not vertical else 0
-	button.custom_minimum_size = Vector2(maxi(46, title.length() * 18 + 24 + icon_width),60 if vertical else 46)
+	button.custom_minimum_size = Vector2(maxi(46, caption_width + 22 + icon_width),60 if vertical else 46)
 	button.pressed.connect(callback.bind(action))
-	parent.add_child(button)
 	return button
 
 static func divider(parent: Node) -> void:
@@ -90,4 +93,8 @@ static func divider(parent: Node) -> void:
 static func dock(row: BoxContainer, preset: Control.LayoutPreset, offset: Vector2) -> void:
 	var container := shell(row)
 	container.set_anchors_and_offsets_preset(preset,Control.PRESET_MODE_MINSIZE)
+	if preset in [Control.PRESET_CENTER_LEFT,Control.PRESET_CENTER_RIGHT]:
+		container.grow_vertical = Control.GROW_DIRECTION_BOTH
+	if preset in [Control.PRESET_BOTTOM_RIGHT,Control.PRESET_CENTER_BOTTOM,Control.PRESET_BOTTOM_LEFT]:
+		container.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	container.position += offset
