@@ -1,0 +1,93 @@
+extends Node2D
+
+const Map := preload("res://scripts/world/city_map.gd")
+const Geo := preload("res://scripts/world/geometry.gd")
+const Camera := preload("res://scripts/presentation/map_camera.gd")
+const Streets := preload("res://scripts/world/streets.gd")
+const River := preload("res://scripts/world/river.gd")
+
+var textures: Dictionary[String, Texture2D] = {}
+var items: Array[Dictionary] = []
+var picked_rects: Array[Dictionary] = []
+var view: Rect2
+var faded := false
+
+func rebuild(map: Map) -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	items.clear()
+	for b: Dictionary in map.buildings:
+		_sprite(b.pos, b.kind, map.catalogue[b.kind].size, 0.80, "buildings", b.lot)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 8458
+	for lot: Dictionary in map.lots:
+		var c := Geo.center(lot.poly)
+		var open := map.occupant(lot.id).is_empty()
+		if open and lot.id % 3 != 0:
+			_sprite(c, "elm", 48, 0.92)
+		for p: Vector2 in lot.poly:
+			if rng.randf() < 0.48:
+				var spot := p.lerp(c, 0.18)
+				_sprite(spot, "hedge" if rng.randf() < 0.35 else "bush", rng.randf_range(14,29), 0.75)
+	for i in 325:
+		var origin := Vector2(rng.randf_range(-2160,2160), rng.randf_range(-2000,2000))
+		for j in rng.randi_range(3, 12):
+			var p := origin + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(10, 120)
+			if River.wet(p) or Streets.nearest(p, map.roads, 38) >= 0 or not map.lot_at(p).is_empty():
+				continue
+			var tree: String = ["elm", "oak", "bush", "oak", "hedge"][rng.randi_range(0,4)]
+			var large := tree == "elm" or tree == "oak"
+			_sprite(p, tree, rng.randf_range(42, 86) if large else rng.randf_range(22, 42), 0.92 if large else 0.75)
+	for i in range(-2120, 2120, 46):
+		var x := i + rng.randf_range(-10, 10)
+		var p := Vector2(x, River.bank(x) - 18)
+		if Streets.nearest(p, map.roads, 55) < 0 and rng.randf() < 0.68:
+			if rng.randf() < 0.32:
+				_sprite(p,"willow",rng.randf_range(52,78),0.92)
+			else:
+				_sprite(p,"bush",rng.randf_range(22,40),0.75)
+	for x: float in [-1220, -396, -120, 206, 540, 1080]:
+		var tall := x == -396 or x == 206 or x == 1080
+		_sprite(Vector2(x, River.bank(x) + (140 if tall else 71)),
+			"barge" if tall else "skiff", 103 if tall else 63, 0.8, "decorations")
+	items.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.p.y < b.p.y)
+	queue_redraw()
+
+func _sprite(pos: Vector2, kind: String, width: float, pivot: float, folder := "vegetation", lot := -1) -> void:
+	if not textures.has(kind):
+		textures[kind] = load("res://assets/%s/%s.png" % [folder,kind])
+	var size := textures[kind].get_size()
+	size *= width / size.x
+	var point := Camera.project(pos)
+	items.append({"p":pos, "box": Rect2(point - size * Vector2(0.5,pivot), size),
+		"kind":kind, "lot":lot, "boat": folder == "decorations"})
+
+func hit(pos: Vector2) -> int:
+	var screen := Camera.project(pos)
+	for i in range(picked_rects.size() - 1, -1, -1):
+		var item := picked_rects[i]
+		var box: Rect2 = item.box
+		if box.has_point(screen) and textures[item.kind].is_pixel_opaque(
+				int((screen.x-box.position.x) / box.size.x * textures[item.kind].get_width()),
+				int((screen.y-box.position.y) / box.size.y * textures[item.kind].get_height())):
+			return item.lot
+	return -1
+
+func _draw() -> void:
+	picked_rects.clear()
+	for item in items:
+		if not view.has_point(item.p):
+			continue
+		var anchor := Camera.project(item.p)
+		var box: Rect2 = item.box
+		var width := box.size.x
+		var opacity := 0.38 if faded and item.lot >= 0 else 1.0
+		if item.lot >= 0:
+			picked_rects.append(item)
+		draw_set_transform(anchor + Vector2(width * 0.14, width * 0.04), -0.12, Vector2(1,0.39))
+		for i in 6:
+			draw_circle(Vector2.ZERO, width * (0.29 + i * 0.055), Color(0.14,0.145,0.075,0.067 * opacity), true, -1, true)
+		draw_set_transform(Vector2.ZERO)
+		if item.boat:
+			for i in 3:
+				draw_arc(anchor + Vector2(width * 0.35, 2*i), width * 0.18, 0.34, 1.8, 18, Color("e4eddda3"), 1.3, true)
+		draw_texture_rect(textures[item.kind], box, false, Color(1,1,1,opacity))
