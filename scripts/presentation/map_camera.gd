@@ -31,6 +31,8 @@ func home() -> void:
 func _ready() -> void:
 	get_viewport().size_changed.connect(_update_view)
 	for action: String in ["zoom_in", "zoom_out", "map_select", "map_pan"]:
+		if InputMap.has_action(action):
+			continue
 		var button := InputEventMouseButton.new()
 		button.button_index = {"zoom_in": MOUSE_BUTTON_WHEEL_UP, "zoom_out": MOUSE_BUTTON_WHEEL_DOWN,
 			"map_select": MOUSE_BUTTON_LEFT, "map_pan": MOUSE_BUTTON_MIDDLE}[action]

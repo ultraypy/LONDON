@@ -7,6 +7,7 @@ const Streets := preload("res://scripts/world/streets.gd")
 const River := preload("res://scripts/world/river.gd")
 
 var textures: Dictionary[String, Texture2D] = {}
+var silhouettes: Dictionary[String, BitMap] = {}
 var items: Array[Dictionary] = []
 var picked_rects: Array[Dictionary] = []
 var view: Rect2
@@ -55,6 +56,12 @@ func rebuild(map: Map) -> void:
 func _sprite(pos: Vector2, kind: String, width: float, pivot: float, folder := "vegetation", lot := -1) -> void:
 	if not textures.has(kind):
 		textures[kind] = load("res://assets/%s/%s.png" % [folder,kind])
+		if lot >= 0:
+			var mask := BitMap.new()
+			var picture := textures[kind].get_image()
+			if picture:
+				mask.create_from_image_alpha(picture,0.25)
+				silhouettes[kind] = mask
 	var size := textures[kind].get_size()
 	size *= width / size.x
 	var point := Camera.project(pos)
@@ -66,10 +73,12 @@ func hit(pos: Vector2) -> int:
 	for i in range(picked_rects.size() - 1, -1, -1):
 		var item := picked_rects[i]
 		var box: Rect2 = item.box
-		if box.has_point(screen) and textures[item.kind].is_pixel_opaque(
-				int((screen.x-box.position.x) / box.size.x * textures[item.kind].get_width()),
-				int((screen.y-box.position.y) / box.size.y * textures[item.kind].get_height())):
-			return item.lot
+		if box.has_point(screen) and silhouettes.has(item.kind):
+			var mask := silhouettes[item.kind]
+			var uv := (screen - box.position) / box.size
+			var pixel := Vector2i(uv * Vector2(mask.get_size())).min(mask.get_size() - Vector2i.ONE)
+			if mask.get_bitv(pixel):
+				return item.lot
 	return -1
 
 func _draw() -> void:

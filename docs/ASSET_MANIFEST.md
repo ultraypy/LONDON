@@ -105,3 +105,41 @@ Entire image shows only the calm, broad surface of the River Thames, a hundred m
 ```
 
 </details>
+
+## HUD 矢量图标 v1
+
+以下 29 项均属 UI 图标。项目内原创几何绘制，源文件 `scripts/ui/glyph.gd`，授权随项目代码（发布许可 OPEN）。用于各时期的交互界面。设计画布 24×24 逻辑像素，锚点居中 (0.5, 0.5)，无碰撞体，点击由外层按钮接收。白色笔画由控件的 `modulate` 着色。双塔城门是界面标识，未指定史实建筑。
+
+| Asset ID | 名称及用途 |
+|---|---|
+| `inspect` | 指针选择 |
+| `straight` | 直路 |
+| `curve` | 曲线道路 |
+| `move` | 移动 |
+| `split` | 分割 |
+| `join` | 合并 |
+| `build` | 建造 |
+| `erase` | 擦除 |
+| `undo` | 撤销 |
+| `redo` | 重做 |
+| `save` | 存档 |
+| `load` | 读取 |
+| `home` | 回到中心 |
+| `plus` | 放大 |
+| `minus` | 缩小 |
+| `menu` | 菜单 |
+| `layers` | 图层 |
+| `land` | 土地 |
+| `economy` | 经济 |
+| `politics` | 政治 |
+| `military` | 军事 |
+| `diplomacy` | 外交 |
+| `history` | 历史 |
+| `people` | 人口 |
+| `clock` | 时钟 |
+| `pause` | 暂停 |
+| `play` | 播放 |
+| `close` | 关闭 |
+| `crest` | 双塔城门 |
+
+Android 调试包暂以 hall.png 兼作启动图标，发行图标 OPEN。
