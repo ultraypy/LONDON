@@ -10,6 +10,9 @@ var editor: Editor
 var page := ""
 var content: Control
 var time_label: Label
+var treasury_label: Label
+var population_label: Label
+var status_label: Label
 var active_layer := ""
 var audio_enabled := false
 var ready_for_drawing := false
@@ -73,7 +76,6 @@ func refresh() -> void:
 	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var map := editor.game.map
-	var state := editor.game.state
 	var top := W.panel(content)
 	top.custom_minimum_size.y = 46
 	W.icon(top,"crest")
@@ -82,15 +84,11 @@ func refresh() -> void:
 	W.label(top," 泰晤士河北岸 ",16,W.GOLD)
 	W.divider(top)
 	W.icon(top,"economy")
-	W.label(top,"%.1f  " % state.treasury,18)
+	treasury_label = W.label(top,"",18)
 	W.icon(top,"people")
-	W.label(top,"%d   " % state.population,18)
-	var status := "缺粮" if state.unmet > 0.1 else ("负债" if state.debt > 0 else "平稳")
-	if state.council.protest:
-		status = "集会"
-	if not state.council.office:
-		status = "在野"
-	W.label(top,status+"  ",16,W.GOLD if status != "平稳" else Color("a3d6bb"))
+	population_label = W.label(top,"",18)
+	status_label = W.label(top,"",16)
+	_update_totals()
 	W.dock(top,Control.PRESET_TOP_LEFT,Vector2(18,16))
 	var time := W.panel(content)
 	time_label = W.label(time,"",17)
@@ -176,6 +174,25 @@ func refresh() -> void:
 		Panels.populate(panel,current,editor,_press,active_layer)
 		var left := W.shell(pages).get_combined_minimum_size().x + 27
 		W.dock(panel,Control.PRESET_CENTER_LEFT,Vector2(left,0))
+
+func refresh_day() -> void:
+	if Panels.PAGES.has(page) or editor.selected != -1:
+		refresh()
+		return
+	_update_totals()
+	update_time()
+
+func _update_totals() -> void:
+	var state := editor.game.state
+	treasury_label.text = "%.1f  " % state.treasury
+	population_label.text = "%d   " % state.population
+	var status := "缺粮" if state.unmet > 0.1 else ("负债" if state.debt > 0 else "平稳")
+	if state.council.protest:
+		status = "集会"
+	if not state.council.office:
+		status = "在野"
+	status_label.text = Language.text(status+"  ")
+	status_label.add_theme_color_override("font_color",W.GOLD if status != "平稳" else Color("a3d6bb"))
 
 func update_time() -> void:
 	var state := editor.game.state

@@ -1,7 +1,7 @@
 #requires -Version 7.0
 [CmdletBinding()]
 param(
-    [ValidateSet('Windows', 'Linux', 'Android')]
+    [ValidateSet('Windows', 'Linux', 'Android', 'macOS')]
     [string[]] $Target = @('Windows', 'Linux', 'Android'),
     [string] $AndroidSdk = "$env:LOCALAPPDATA/Android/Sdk",
     [string] $JavaSdk = "$env:ProgramFiles/Android/Android Studio/jbr",
@@ -19,6 +19,7 @@ $profiles = @{
     Windows = @{ Template = 'windows_release_x86_64.exe'; File = 'LONDON.exe'; Mode = '--export-release' }
     Linux   = @{ Template = 'linux_release.x86_64'; File = 'LONDON.x86_64'; Mode = '--export-release' }
     Android = @{ Template = 'android_debug.apk'; File = 'LONDON-debug.apk'; Mode = '--export-debug' }
+    macOS   = @{ Template = 'macos.zip'; File = 'LONDON-macOS.zip'; Mode = '--export-release' }
 }
 
 foreach ($platform in $Target) {
@@ -62,13 +63,21 @@ function Invoke-LondonGodot {
 }
 
 Invoke-LondonGodot 'export-import' @('--import')
+$stage = Join-Path $buildDir ("stage-" + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $stage | Out-Null
 foreach ($platform in $Target) {
     $profile = $profiles[$platform]
-    $file = Join-Path $distDir $profile.File
+    $file = Join-Path $stage $profile.File
     Invoke-LondonGodot "export-$platform" @($profile.Mode, $platform, $file)
     if ($platform -eq 'Android') {
         & $java -jar $apkSigner verify --verbose $file
         if ($LASTEXITCODE -ne 0) { throw "APK verification failed: $file" }
     }
-    Get-FileHash -LiteralPath $file -Algorithm SHA256
+    $destination = Join-Path $distDir $profile.File
+    [System.IO.File]::Move($file, $destination, $true)
+    if (Test-Path -LiteralPath "$file.idsig") {
+        [System.IO.File]::Move("$file.idsig", "$destination.idsig", $true)
+    }
+    Get-FileHash -LiteralPath $destination -Algorithm SHA256
 }
+Remove-Item -LiteralPath $stage -ErrorAction SilentlyContinue

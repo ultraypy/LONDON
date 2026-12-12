@@ -80,7 +80,7 @@ func _process(delta: float) -> void:
 		if History.pending(game.state) or (game.state.history.campaign and game.state.day == 12):
 			hud.page = "history"
 			editor.reset()
-		hud.refresh()
+		hud.refresh_day()
 	elif old_hour != game.clock.hour:
 		hud.update_time()
 

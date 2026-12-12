@@ -35,7 +35,13 @@ func run() -> void:
 	print("Scene roads=%d blocks=%d lots=%d buildings=%d sprites=%d" % [
 		city.map.roads.size(), city.map.blocks.size(), city.map.lots.size(),
 		city.map.buildings.size(), city.town.items.size()])
-	for mode: String in ["static", "drag", "zoom"]:
+	var modes := ["static", "drag", "zoom"]
+	if "--live" in OS.get_cmdline_user_args():
+		modes = ["live"]
+		city._act("speed")
+		city._act("speed")
+		city._act("toggle")
+	for mode: String in modes:
 		city.camera.home()
 		for frame in WARMUP:
 			await process_frame
@@ -90,7 +96,8 @@ func _measure(mode: String) -> bool:
 	var rendered := Engine.get_frames_drawn() - initial_frames
 	if mode == "drag":
 		_middle(false)
-	if city.game.clock.speed != 0 or city.game.revision != 0:
+	var expected_speed := 4 if mode == "live" else 0
+	if city.game.clock.speed != expected_speed or city.game.revision != 0:
 		push_error("The scene changed during the benchmark.")
 		return false
 	if rendered != FRAMES or root.size != RESOLUTION:
@@ -109,7 +116,7 @@ func _measure(mode: String) -> bool:
 		if duration * 30 > 1000000:
 			over_30 += 1
 	print(mode, " ", JSON.stringify({
-		"frames": rendered, "avg_fps": FRAMES * 1000000.0 / total,
+		"frames": rendered, "avg_fps": FRAMES * 1000000.0 / total, "days": city.game.state.day,
 		"p50_ms": _ms(timings, 0.50), "p95_ms": _ms(timings, 0.95),
 		"p99_ms": _ms(timings, 0.99), "max_ms": _ms(timings, 1.0),
 		"over_16.67ms": over_60, "over_33.33ms": over_30,
