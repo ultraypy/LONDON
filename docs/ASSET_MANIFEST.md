@@ -1,0 +1,80 @@
+# LONDON 资产清单
+
+## 原型资源 v1
+
+本批资源用于验证固定斜俯视、遮挡、缩放、选中与放置。画面以中世纪晚期伦敦及周边为视觉习作，年代、构造、树种和船型的史料核对均为 **OPEN**。首发时代待定。图像由内置 ImageGen 按下方提示生成，无外部参考图。许可证字段统一为 **OPEN**，待项目方确认发行授权与署名方式。版本统一为 **v1**。
+
+下表路径从 `res://assets/` 起算，目录表示类别，文件名去掉扩展名后为 Asset ID。坐标原点为图片左上角，Pivot 用宽高的比例表示。建筑的落地点位于地基中央附近，图像不另带物理碰撞体，地面占用与可建性由世界层处理。树木、灌木、船只均作环境表现，无碰撞与模拟属性。建筑名描述画面用途，各类生产与机构规则以模拟模块实现进度为准。
+
+| Asset ID 及路径 | 名称及用途 | 来源格（行,列） | 分辨率 px | Pivot |
+|---|---|---|---:|---|
+| `buildings/house.png` | 木构民宅 | A 1,1 | 346×388 | 0.50, 0.80 |
+| `buildings/shop.png` | 商铺 | A 1,2 | 365×403 | 0.50, 0.80 |
+| `buildings/bakery.png` | 面包坊 | A 1,3 | 377×365 | 0.50, 0.80 |
+| `buildings/mill.png` | 水磨坊 | A 2,1 | 357×366 | 0.50, 0.80 |
+| `buildings/market.png` | 市场棚亭 | A 2,2 | 393×339 | 0.50, 0.80 |
+| `buildings/farm.png` | 茅顶农舍 | A 2,3 | 379×321 | 0.50, 0.80 |
+| `buildings/church.png` | 石砌教堂 | A 3,1 | 398×400 | 0.50, 0.80 |
+| `buildings/hall.png` | 行会大厅 | A 3,2 | 394×408 | 0.50, 0.80 |
+| `buildings/warehouse.png` | 木构仓库 | A 3,3 | 407×380 | 0.50, 0.80 |
+| `vegetation/oak.png` | 橡树 | B 1,1 | 681×677 | 0.50, 0.92 |
+| `vegetation/elm.png` | 榆树 | B 1,2 | 502×725 | 0.50, 0.92 |
+| `vegetation/willow.png` | 柳树 | B 1,3 | 668×646 | 0.50, 0.92 |
+| `decorations/barge.png` | 载货帆船 | C 1,1 | 505×523 | 0.50, 0.80 |
+| `decorations/skiff.png` | 褐帆小船 | C 1,2 | 468×486 | 0.50, 0.80 |
+| `vegetation/hedge.png` | 树篱 | C 2,1 | 532×293 | 0.50, 0.75 |
+| `vegetation/bush.png` | 开花灌木 | C 2,2 | 406×295 | 0.50, 0.75 |
+
+## 切图与检查
+
+原图存放在 `tools/split_assets_sources/`，由 `.gdignore` 排除在 Godot 导入流程之外。每张原图保留透明通道，原图只作切图输入，无碰撞和场景锚点。
+
+| 编号 | 源文件 | 分辨率 px | SHA-256 |
+|---|---|---:|---|
+| A | buildings.png | 1254×1254 | `8E71377762201A1D86BA9543AA635C5A07EC40AAF31B9D07A411B1253A980EAD` |
+| B | vegetation.png | 2172×724 | `E15C1CADC9831F44DBD527E39AFDDF47913598D155A2E34DD29BD288A7FC5A24` |
+| C | riverside.png | 1254×1254 | `B0A59D67C3B472F5814003904FAF16E8C135A6AC01F4489E6D064A1EE28370B4` |
+
+在 Windows PowerShell 中从工程根目录执行下列命令可复验，输出目录应为空。默认拒绝覆盖，重新生成原位置的现有资源需要显式指定 `-Replace`。
+
+```powershell
+./tools/split_assets.ps1 -Destination ./build/check-sprites
+```
+
+按各原图实际留白选择切线。对每格检查尺寸和非空性，按 Alpha ≥ 24/255 计算可见轮廓。占格面积低于 10% 或边界空隙少于 4 px 则中止。以原像素保留 4 px 边距，树木下方附加透明空间。2026-12-12 检查结果为 16/16 通过，最小可见边距 8 px。三张拼图均检查了主体完整性和顺序，复切后的 16 个 SHA-256 与工程内成品逐一相符。
+
+## 原始提示词
+
+三次生成均启用了透明背景。分辨率以返回文件实测值登记。
+
+<details><summary>A · buildings.png</summary>
+
+```text
+Use case: stylized-concept. Asset type: transparent PNG strategy game sprite sheet for an original historical city-builder in late medieval London. A refined, historically grounded gouache painting on transparent film. Intricate yet clean at small scale, soft dry brush detail, natural restrained muted colors. Orthographic isometric three-quarter view from 35 degrees above the ground, parallel lines, very consistent camera, fixed light falling from upper left. No labels, numbers, lines, grid marks, border, text, logo, background, people, ground tile, terrain, or extended shadows. No thick outlines, no cartoon, no 3D plastic look. Each sprite must have its WHOLE silhouette in its own equal cell, precisely centered, with clear transparent space between sprites on every side, no shared lines, no overlapping.
+Produce a square 2048x2048 sheet of exactly NINE different isolated individual buildings strictly in 3 evenly spaced rows with exactly THREE buildings in each row and three columns. Each fits within 80% of the width and 80% of the height of its cell, all cells same size, enough transparent gutter to cut at the thirds. Every building has the same pitched roof axis running lower left to upper right, the front faces the viewer on the left, right-hand wall in shade. Natural earthy sienna and weathered muted brick-red tiled roofs, warm pale ochre lime plaster between rich dark oak half timbers, warm grey stone, straw. Distinct structural silhouettes and proportions, calm painterly shadows. Exactly this sequence, reading left to right:
+Top row: (1) modest two-storey half-timbered jettied London town house with russet tile gable and tiny leaded windows, (2) prosperous merchant's half-timbered shop with overhanging upper floor, clay tiles and muted sage linen awning over a counter, (3) low tile-roof bakery with broad masonry chimney and visible loaves in open shopfront.
+Middle row: (4) compact flour mill with wooden waterwheel attached at right, no water, (5) open timber-framed market pavilion with muted striped red and cream canvas canopy above produce baskets, (6) a small rural single-storey farm cottage with steep straw thatch, weathered timber and a few grain sheaves.
+Bottom row: (7) English grey stone parish church with short crenellated square bell tower on the left and pointed arch windows, (8) stately long civic guild hall with tall traceried windows, warm grey stone base, ornate oak framing and red tiled roof, (9) sturdy dark oak timber grain warehouse with prominent loft door and overhanging wooden hoist, weathered dark brown shingle roof and barrels at the entrance.
+```
+
+</details>
+
+<details><summary>B · vegetation.png</summary>
+
+```text
+Use case: stylized-concept. Asset type: transparent PNG strategy game sprite sheet for an original historical city-builder in late medieval London. A refined, historically grounded gouache painting on transparent film. Intricate yet clean at small scale, soft dry brush detail, natural restrained muted colors. Orthographic isometric three-quarter view from 35 degrees above the ground, parallel lines, very consistent camera, fixed light falling from upper left. No labels, numbers, lines, grid marks, border, text, logo, background, people, ground tile, terrain, or extended shadows. No thick outlines, no cartoon, no 3D plastic look. Each sprite must have its WHOLE silhouette in its own equal cell, precisely centered, with clear transparent space between sprites on every side, no shared lines, no overlapping.
+Produce a very wide landscape transparent sprite sheet in exactly one horizontal row with THREE mature individual English trees centered at 1/6, 1/2 and 5/6 of the canvas width, all 3 fully visible, with at least 12% transparent gutters between them. Precisely one tree per third, without crossing boundaries. Trees are shown in full from the same three-quarter high isometric city-builder camera, with textured trunks visible on the bottom and crowns above. Left: mature English oak with spreading, lobed deep olive-green crown and a broad, twisting trunk. Center: tall elegant elm, upright and slender with a soft grey-green vase-like leafy crown. Right: graceful old willow in pale sage green with cascading foliage parting enough to show a short twisted trunk. Soft, layered, atmospheric yet crisp painterly leaves grouped in convincing masses, dappled sunlit upper left branches, muted shaded cool greens in the lower right boughs. Isolate single trees only. No grass, bush, roots sprawling over ground, soil or environmental context.
+```
+
+</details>
+
+<details><summary>C · riverside.png</summary>
+
+```text
+Use case: stylized-concept. Asset type: transparent PNG strategy game sprite sheet for an original historical city-builder in late medieval London. A refined, historically grounded gouache painting on transparent film. Intricate yet clean at small scale, soft dry brush detail, natural restrained muted colors. Orthographic isometric three-quarter view from 35 degrees above the ground, parallel lines, very consistent camera, fixed light falling from upper left. No labels, numbers, lines, grid marks, border, text, logo, background, people, ground tile, terrain, or extended shadows. No thick outlines, no cartoon, no 3D plastic look. Each sprite must have its WHOLE silhouette in its own equal cell, precisely centered, with clear transparent space between sprites on every side, no shared lines, no overlapping.
+Produce a square transparent sprite sheet divided into exactly FOUR equal quadrants, one sprite centered in each quadrant with at least 12% clear transparent inset from each boundary. Exactly TWO small medieval English wooden sailing trade boats typical of a river setting IN THE TOP ROW and TWO low shrub clusters IN THE BOTTOM ROW. All individually isolated with transparent background and enough clearance for splitting. The boats are viewed from above at 35 degrees and a THREE-QUARTER angle, with hulls oriented ALONG DIAGONALS, one directed left and one directed right. Each whole sail, rope, mast, hull and rudder must fit inside the quadrant. Absolutely no water, no reflection, no waves, no ground.
+Upper left sprite at (25%, 25%): broad Thames cargo barge with low brown planked hull, a few barrels and one short mast with a single simple square sail of weathered flax canvas in pale bone and the bow on the LOWER LEFT. Upper right sprite at (75%, 25%): narrower timber working skiff with a simple muted russet single sail and coiled rope on board, bow toward the LOWER RIGHT. No flags, cannons or modern equipment.
+Lower left sprite at (25%, 75%): low broad informal cluster of irregular olive green leafy hedge shrubs, gently clipping together; lower right sprite at (75%, 75%): a small low rounded soft sage-green hawthorn bush with a few little pale flowers. Each sprite isolated against real transparency in its own quadrant. No other objects.
+```
+
+</details>
